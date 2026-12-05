@@ -86,7 +86,7 @@ export const translations = {
     myChannels: "My Channels",
     affiliateProgram: "Affiliate Program",
     affiliateDesc:
-      "Invite your friends to AUTEX AI and earn daily commission for every bot activated!",
+      "Invite your friends to AI-ASOP and earn daily commission for every pass activated!",
     openAffiliate: "Open Affiliate Dashboard",
     liveCenter: "Bots Fleet",
     liveCenterDesc:
@@ -214,7 +214,7 @@ export const translations = {
     myChannels: "Chaneli Zangu",
     affiliateProgram: "Programu ya Ushirika",
     affiliateDesc:
-      "Alika marafiki wako kwenye AUTEX AI na upate kamisheni kwa kila roboti inayoamilishwa!",
+      "Alika marafiki wako kwenye AI-ASOP na upate kamisheni kwa kila kifurushi kinachoamilishwa!",
     openAffiliate: "Fungua Dashibodi ya Ushirika",
     liveCenter: "Roboti za AI",
     liveCenterDesc:

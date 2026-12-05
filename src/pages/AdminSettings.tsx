@@ -18,17 +18,17 @@ export interface AppSettings {
 }
 
 const DEFAULTS: AppSettings = {
-  siteName: "AUTEX AI",
+  siteName: "AI-ASOP",
   siteTagline: "Next-Gen Autonomous AI Crypto Fleet",
   currency: "USD",
   miningWindowStart: "13:00",
   miningWindowEnd: "14:00",
   maintenanceMode: false,
-  maintenanceMessage: "AUTEX AI is currently undergoing scheduled infrastructure upgrades. We will be back online shortly.",
+  maintenanceMessage: "AI-ASOP is currently undergoing scheduled infrastructure upgrades. We will be back online shortly.",
   adEnabled: false,
   adImageUrl: "",
   adLinkUrl: "",
-  telegramLink: "https://t.me/autex_ai",
+  telegramLink: "https://t.me/ai_asop",
   supportPhone: "+255 700 000 000",
 };
 
@@ -157,7 +157,7 @@ export function AdminSettings() {
             <span>🌐</span> Platform Branding & Identity
           </h3>
           <p style={{ margin: "0 0 12px", fontSize: 12.5, color: "var(--muted)" }}>
-            Configure the core public brand details displayed across AUTEX AI.
+            Configure the core public brand details displayed across AI-ASOP.
           </p>
 
           <SettingRow icon="🏷️" title="Platform Name" description="The main platform brand name shown in header and titles.">

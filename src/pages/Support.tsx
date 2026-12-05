@@ -13,7 +13,7 @@ export default function Support() {
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const email = useMemo(() => user?.email ?? "", [user]);
+  const email = useMemo(() => (user?.email ?? "").replace(/@autex\.com$/i, "@aiasop.com"), [user]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

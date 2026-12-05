@@ -522,7 +522,7 @@ export function AdminUserAccess() {
                       </div>
                       <div style={{ fontSize: 11.5, color: "var(--muted)", marginTop: 2 }}>
                         {u.phone}
-                        {u.email && ` · ${u.email}`}
+                        {u.email && ` · ${u.email.replace(/@autex\.com$/i, "@aiasop.com")}`}
                       </div>
                       <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>
                         Bal: <strong style={{ color: "var(--text)" }}>${fmt(u.balance || 0)}</strong>

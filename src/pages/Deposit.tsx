@@ -27,17 +27,17 @@ interface Network {
 }
 
 const DEFAULT_ZW_NETWORKS: Network[] = [
-  { id: "ecocash",   name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 5, hint: "07X XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0771000001" },
-  { id: "onemoney",  name: "OneMoney", logo: onemoneyLogo,                                                                                                     color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 5, hint: "071 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0712000001" },
-  { id: "innbucks",  name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 5, hint: "077 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0773000001" },
-  { id: "telecash",  name: "TeleCash", logo: telecashLogo,                                                                                                     color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 5, hint: "073 XXX XXXX", accountName: "AUTEX PAYMENTS", accountNo: "0732000001" },
+  { id: "ecocash",   name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 5, hint: "07X XXX XXXX", accountName: "AI-ASOP PAYMENTS", accountNo: "0771000001" },
+  { id: "onemoney",  name: "OneMoney", logo: onemoneyLogo,                                                                                                     color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 5, hint: "071 XXX XXXX", accountName: "AI-ASOP PAYMENTS", accountNo: "0712000001" },
+  { id: "innbucks",  name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 5, hint: "077 XXX XXXX", accountName: "AI-ASOP PAYMENTS", accountNo: "0773000001" },
+  { id: "telecash",  name: "TeleCash", logo: telecashLogo,                                                                                                     color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 5, hint: "073 XXX XXXX", accountName: "AI-ASOP PAYMENTS", accountNo: "0732000001" },
 ];
 
 const DEFAULT_CRYPTO_NETWORKS: Network[] = [
-  { id: "usdt-trc20", name: "USDT",    network: "TRC20 · Tron",           logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",           color: "#26a17b", bg: "rgba(38,161,123,0.10)",  currency: "USDT", minAmount: 5,     confirmations: 1,  accountName: "AUTEX CRYPTO WALLET", accountNo: "TYour_USDT_TRC20_Address_Here" },
-  { id: "usdt-erc20", name: "USDT",    network: "ERC20 · Ethereum",        logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",           color: "#627EEA", bg: "rgba(98,126,234,0.10)", currency: "USDT", minAmount: 5,     confirmations: 6,  accountName: "AUTEX CRYPTO WALLET", accountNo: "0xYour_ERC20_Address" },
-  { id: "bnb-bsc",    name: "BNB",     network: "BEP20 · BNB Smart Chain", logo: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",    color: "#F3BA2F", bg: "rgba(243,186,47,0.10)", currency: "BNB",  minAmount: 5,     confirmations: 15, accountName: "AUTEX CRYPTO WALLET", accountNo: "0xYour_BNB_Address" },
-  { id: "btc",        name: "Bitcoin", network: "BTC Network",             logo: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",             color: "#F7931A", bg: "rgba(247,147,26,0.10)", currency: "BTC",  minAmount: 5,     confirmations: 3,  accountName: "AUTEX CRYPTO WALLET", accountNo: "bc1YourBitcoinAddress" },
+  { id: "usdt-trc20", name: "USDT",    network: "TRC20 · Tron",           logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",           color: "#26a17b", bg: "rgba(38,161,123,0.10)",  currency: "USDT", minAmount: 5,     confirmations: 1,  accountName: "AI-ASOP WALLET", accountNo: "TYour_USDT_TRC20_Address_Here" },
+  { id: "usdt-erc20", name: "USDT",    network: "ERC20 · Ethereum",        logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",           color: "#627EEA", bg: "rgba(98,126,234,0.10)", currency: "USDT", minAmount: 5,     confirmations: 6,  accountName: "AI-ASOP WALLET", accountNo: "0xYour_ERC20_Address" },
+  { id: "bnb-bsc",    name: "BNB",     network: "BEP20 · BNB Smart Chain", logo: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",    color: "#F3BA2F", bg: "rgba(243,186,47,0.10)", currency: "BNB",  minAmount: 5,     confirmations: 15, accountName: "AI-ASOP WALLET", accountNo: "0xYour_BNB_Address" },
+  { id: "btc",        name: "Bitcoin", network: "BTC Network",             logo: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",             color: "#F7931A", bg: "rgba(247,147,26,0.10)", currency: "BTC",  minAmount: 5,     confirmations: 3,  accountName: "AI-ASOP WALLET", accountNo: "bc1YourBitcoinAddress" },
 ];
 
 // ─── Global sheet animation styles ───────────────────────────────────────────
@@ -182,8 +182,8 @@ function CopyBtn({ text }: { text: string }) {
   return (
     <button onClick={copy} style={{
       padding: "3px 10px", borderRadius: 7, border: "none", cursor: "pointer", fontSize: 11, fontWeight: 700,
-      background: copied ? "rgba(14,203,129,0.14)" : "rgba(0,166,81,0.12)",
-      color: copied ? "#0ecb81" : "var(--accent)", transition: "all 0.2s",
+      background: copied ? "rgba(251, 191, 36,0.14)" : "rgba(217, 119, 6,0.12)",
+      color: copied ? "#fbbf24" : "var(--accent)", transition: "all 0.2s",
       display: "flex", alignItems: "center", gap: 4, flexShrink: 0,
     }}>
       {copied
@@ -461,10 +461,10 @@ function ProofUploadSheet({ open, onClose, net, amount, phone, tabKey, onDone }:
               cursor: "pointer", display: "flex", alignItems: "center", gap: 12,
               transition: "all 0.18s",
             }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--accent)"; e.currentTarget.style.background = "rgba(0,166,81,0.04)"; }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--accent)"; e.currentTarget.style.background = "rgba(217, 119, 6,0.04)"; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--stroke)"; e.currentTarget.style.background = "var(--bg2)"; }}
           >
-            <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(0,166,81,0.09)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: "rgba(217, 119, 6,0.09)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
                 <polyline points="21 15 16 10 5 21"/>
@@ -490,7 +490,7 @@ function ProofUploadSheet({ open, onClose, net, amount, phone, tabKey, onDone }:
       {/* Submit */}
       <button onClick={handleSubmit} disabled={submitting} style={{
         width: "100%", padding: "13px", borderRadius: 12, border: "none",
-        background: submitting ? "rgba(0,166,81,0.5)" : "var(--accent)",
+        background: submitting ? "rgba(217, 119, 6,0.5)" : "var(--accent)",
         color: "#fff", fontSize: 14, fontWeight: 800, cursor: submitting ? "not-allowed" : "pointer",
         display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
       }}>
@@ -557,10 +557,10 @@ function SuccessScreen({ onReset }: { onReset: () => void }) {
     <div style={{ textAlign: "center", padding: "44px 20px" }}>
       <div style={{
         width: 68, height: 68, borderRadius: "50%", margin: "0 auto 16px",
-        background: "rgba(14,203,129,0.11)", display: "flex", alignItems: "center", justifyContent: "center",
-        boxShadow: "0 0 32px rgba(14,203,129,0.18)",
+        background: "rgba(251, 191, 36,0.11)", display: "flex", alignItems: "center", justifyContent: "center",
+        boxShadow: "0 0 32px rgba(251, 191, 36,0.18)",
       }}>
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0ecb81" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
       </div>
@@ -628,7 +628,7 @@ function FieldStatus({ ok, msg, dirty }: { ok: boolean; msg: string; dirty: bool
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5 }}>
       {ok ? (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0ecb81" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
       ) : (
@@ -636,7 +636,7 @@ function FieldStatus({ ok, msg, dirty }: { ok: boolean; msg: string; dirty: bool
           <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
       )}
-      <span style={{ fontSize: 11, fontWeight: 600, color: ok ? "#0ecb81" : "#f6465d" }}>
+      <span style={{ fontSize: 11, fontWeight: 600, color: ok ? "#fbbf24" : "#f6465d" }}>
         {ok ? "Looks good!" : msg || "Invalid format."}
       </span>
     </div>
@@ -674,12 +674,12 @@ export default function Deposit() {
             name: val.name || id,
             network: val.network,
             logo: val.logo || (val.category === "crypto" ? "https://assets.coingecko.com/coins/images/325/large/Tether.png" : ecocashLogo),
-            color: val.color || (val.category === "crypto" ? "#26a17b" : "#00a651"),
-            bg: val.bg || (val.category === "crypto" ? "rgba(38,161,123,0.10)" : "rgba(0,166,81,0.10)"),
+            color: val.color || (val.category === "crypto" ? "#26a17b" : "#d97706"),
+            bg: val.bg || (val.category === "crypto" ? "rgba(38,161,123,0.10)" : "rgba(217, 119, 6,0.10)"),
             currency: val.currency || (val.category === "crypto" ? "USDT" : "USD"),
             minAmount: Number(val.minAmount) === 10 || !val.minAmount ? 5 : Number(val.minAmount),
             hint: val.hint || (val.category === "crypto" ? "Wallet address" : "07X XXX XXXX"),
-            accountName: val.accountName || "AUTEX OFFICIAL",
+            accountName: val.accountName || "AI-ASOP OFFICIAL",
             accountNo: val.accountNo || "",
             confirmations: val.confirmations,
             instructions: val.instructions,
@@ -749,7 +749,7 @@ export default function Deposit() {
         <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 500, marginBottom: 2 }}>Add Funds</div>
         <div style={{ fontSize: 20, fontWeight: 800, color: "var(--text)", letterSpacing: "-0.02em" }}>Deposit</div>
       </div>
-      <div style={{ borderRadius: 20, background: "var(--bg1)", border: "1px solid rgba(255,255,255,0.4)", boxShadow: "-6px -6px 14px rgba(255,255,255,1), 6px 6px 14px rgba(163,177,198,0.6)" }}>
+      <div style={{ borderRadius: 20, background: "var(--bg1)", border: "1px solid rgba(255,255,255,0.4)", boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)" }}>
         <SuccessScreen onReset={reset} />
       </div>
     </Shell>
@@ -793,7 +793,7 @@ export default function Deposit() {
       </div>
 
       {/* Main Card */}
-      <div style={{ borderRadius: 20, background: "var(--bg1)", border: "1px solid rgba(255,255,255,0.4)", boxShadow: "-6px -6px 14px rgba(255,255,255,1), 6px 6px 14px rgba(163,177,198,0.6)", padding: "18px" }}>
+      <div style={{ borderRadius: 20, background: "var(--bg1)", border: "1px solid rgba(255,255,255,0.4)", boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)", padding: "18px" }}>
 
         {/* Network Dropdown */}
         <div style={{ marginBottom: 14 }}>
@@ -832,7 +832,7 @@ export default function Deposit() {
             {quickAmounts.map(a => (
               <button key={a} type="button" onClick={() => setAmount(String(a))} style={{
                 padding: "4px 11px", borderRadius: 999, border: `1.5px solid ${amount === String(a) ? "var(--accent)" : "var(--stroke)"}`,
-                background: amount === String(a) ? "rgba(0,166,81,0.08)" : "transparent",
+                background: amount === String(a) ? "rgba(217, 119, 6,0.08)" : "transparent",
                 color: amount === String(a) ? "var(--accent)" : "var(--muted)",
                 fontSize: 12, fontWeight: 700, cursor: "pointer", transition: "all 0.15s",
               }}>{tab === "mobile" ? "$" : ""}{a}</button>
@@ -849,7 +849,7 @@ export default function Deposit() {
             </div>
             <div style={{
               display: "flex",
-              border: `1.5px solid ${phoneDirty ? (phoneVal.ok ? "#0ecb81" : "#f6465d") : "var(--stroke)"}`,
+              border: `1.5px solid ${phoneDirty ? (phoneVal.ok ? "#fbbf24" : "#f6465d") : "var(--stroke)"}`,
               borderRadius: 10,
               overflow: "hidden",
               background: "var(--bg2)",
@@ -885,7 +885,7 @@ export default function Deposit() {
 
         {/* Summary strip */}
         {selectedNet && amount && parseFloat(amount) >= selectedNet.minAmount && (
-          <div style={{ padding: "10px 12px", borderRadius: 10, marginBottom: 12, background: "rgba(0,166,81,0.06)", border: "1px solid rgba(0,166,81,0.16)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ padding: "10px 12px", borderRadius: 10, marginBottom: 12, background: "rgba(217, 119, 6,0.06)", border: "1px solid rgba(217, 119, 6,0.16)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <div style={{ fontSize: 10, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>You Pay</div>
               <div style={{ fontSize: 16, fontWeight: 900, color: "var(--accent)" }}>{parseFloat(amount).toFixed(2)} {selectedNet.currency}</div>

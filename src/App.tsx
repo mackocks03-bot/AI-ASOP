@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Navigate, Route, Routes, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { PremiumSpinner } from "@/components/PremiumSpinner";
 import Home from "@/pages/Home";
 import Login from "@/pages/Login";
 import ForgotPassword from "@/pages/ForgotPassword";
@@ -13,36 +14,15 @@ import Support from "@/pages/Support";
 import PaymentReturn from "@/pages/PaymentReturn";
 import PaymentCancel from "@/pages/PaymentCancel";
 import Account from "@/pages/Account";
-import Bots from "@/pages/Bots";
-import MyBots from "@/pages/MyBots";
+import Wealth from "@/pages/Wealth";
+import Upgrade from "@/pages/Upgrade";
+import Tasks from "@/pages/Tasks";
 import Notifications from "@/pages/Notifications";
 import Affiliate from "@/pages/Affiliate";
 
 /** Spinner shown while Firebase Auth determines the current session */
 function AuthLoadingScreen() {
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "var(--bg0, #eef2f6)",
-      }}
-    >
-      <div
-        style={{
-          width: 38,
-          height: 38,
-          borderRadius: "50%",
-          border: "3px solid var(--stroke, rgba(0,0,0,0.08))",
-          borderTopColor: "var(--accent, #00a651)",
-          animation: "authSpin 0.75s linear infinite",
-        }}
-      />
-      <style>{`@keyframes authSpin { to { transform: rotate(360deg); } }`}</style>
-    </div>
-  );
+  return <PremiumSpinner fullScreen label="Loading AI-ASOP" sublabel="Securing your session" />;
 }
 
 /** Route wrapper for protected pages: redirects unauthenticated users to /login */
@@ -128,8 +108,11 @@ export default function App() {
         <Route path="/support" element={<Support />} />
         <Route path="/account" element={<Account />} />
         <Route path="/notifications" element={<Notifications />} />
-        <Route path="/bots" element={<Bots />} />
-        <Route path="/my-bots" element={<MyBots />} />
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/wealth" element={<Wealth />} />
+        <Route path="/upgrade" element={<Upgrade />} />
+        <Route path="/bots" element={<Navigate to="/wealth" replace />} />
+        <Route path="/my-bots" element={<Wealth />} />
         <Route path="/payment/return" element={<PaymentReturn />} />
         <Route path="/payment/cancel" element={<PaymentCancel />} />
         <Route

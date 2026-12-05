@@ -15,7 +15,7 @@ interface BubblePos {
 
 const BUBBLE_SIZE = 58;
 const EDGE_MARGIN = 14;
-const STORAGE_KEY = "autex_wa_bubble_pos_v1";
+const STORAGE_KEY = "aiasop_wa_bubble_pos_v1";
 
 function clampPos(x: number, y: number): BubblePos {
   if (typeof window === "undefined") return { x, y };

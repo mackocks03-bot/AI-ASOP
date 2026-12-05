@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { onValue, ref } from "firebase/database";
 import { db } from "@/firebase";
 import { Shell } from "@/components/Shell";
+import { PremiumSpinner } from "@/components/PremiumSpinner";
 import { useAuth } from "@/context/AuthContext";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
 export type TxCategory = "deposit" | "withdraw" | "commission" | "adjustment" | "bot";
 
 export interface HistoryItem {
@@ -33,518 +33,192 @@ export interface HistoryItem {
   botName?: string;
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-function fmt(v: number | string | null | undefined) {
+const glassCard: React.CSSProperties = {
+  borderRadius: 22,
+  background: "linear-gradient(160deg, rgba(18, 18, 22, 0.90) 0%, rgba(28, 22, 16, 0.88) 55%, rgba(45, 22, 4, 0.88) 100%)",
+  backdropFilter: "blur(18px)",
+  border: "1px solid rgba(251, 191, 36, 0.32)",
+  boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55), 0 0 28px rgba(217, 119, 6, 0.12)",
+  color: "#ffffff",
+};
+
+function fmt(v: number | string | null | undefined): string {
   if (v === null || v === undefined || v === "") return "0.00";
   const n = Number(v);
-  return isNaN(n) ? String(v) : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return Number.isNaN(n) ? String(v) : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function fmtDate(ts: number) {
-  return new Date(ts).toLocaleDateString("en-US", {
-    year: "numeric", month: "short", day: "numeric",
+function fmtDateTime(ts: number): string {
+  return new Date(ts).toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
-function fmtTime(ts: number) {
-  return new Date(ts).toLocaleTimeString("en-US", {
-    hour: "2-digit", minute: "2-digit",
-  });
-}
-
-function fmtDateTime(ts: number) {
-  return `${fmtDate(ts)} ${fmtTime(ts)}`;
-}
-
-function shortRef(ref?: string) {
-  if (!ref) return "—";
-  return ref.length > 16 ? ref.slice(0, 8) + "…" + ref.slice(-6) : ref;
-}
-
-// ─── Status Badge ─────────────────────────────────────────────────────────────
-type StatusKey = "completed" | "success" | "paid" | "failed" | "error" | "expired" | "cancelled" | "rejected" | string;
-function statusMeta(status: StatusKey) {
+function statusMeta(status: string) {
   const s = String(status).toLowerCase();
-  if (["completed", "success", "paid"].includes(s))
-    return { label: "Completed", color: "#0ecb81", bg: "rgba(14,203,129,0.12)", dot: "#0ecb81" };
-  if (["failed", "error", "expired", "cancelled", "rejected"].includes(s))
-    return { label: "Rejected", color: "#f6465d", bg: "rgba(246,70,93,0.12)", dot: "#f6465d" };
-  return { label: "Pending", color: "#f0b90b", bg: "rgba(240,185,11,0.12)", dot: "#f0b90b" };
+  if (["completed", "success", "paid", "approved"].includes(s)) {
+    return { label: "Completed", color: "#34d399", bg: "rgba(16, 185, 129, 0.16)", border: "rgba(16, 185, 129, 0.35)" };
+  }
+  if (["failed", "error", "expired", "cancelled", "rejected"].includes(s)) {
+    return { label: "Rejected", color: "#f87171", bg: "rgba(239, 68, 68, 0.16)", border: "rgba(239, 68, 68, 0.35)" };
+  }
+  return { label: "Pending", color: "#fbbf24", bg: "rgba(251, 191, 36, 0.16)", border: "rgba(251, 191, 36, 0.35)" };
 }
 
-function StatusBadge({ status }: { status: string }) {
-  const m = statusMeta(status);
-  return (
-    <span style={{
-      display: "inline-flex", alignItems: "center", gap: 5,
-      padding: "3px 8px", borderRadius: 999, fontSize: 10.5, fontWeight: 700,
-      background: m.bg, color: m.color, letterSpacing: "0.03em",
-    }}>
-      <span style={{ width: 5, height: 5, borderRadius: "50%", background: m.dot, display: "inline-block", flexShrink: 0 }} />
-      {m.label.toUpperCase()}
-    </span>
-  );
+function categoryMeta(item: HistoryItem) {
+  if (item.category === "deposit") return { label: "Deposit", sign: "+", color: "#34d399" };
+  if (item.category === "withdraw") return { label: "Withdrawal", sign: "-", color: "#f87171" };
+  if (item.category === "commission") return { label: "Commission", sign: "+", color: "#fbbf24" };
+  if (item.category === "adjustment") {
+    const isDed = item.type === "admin_deduction";
+    return { label: isDed ? "Deduction" : "Adjustment", sign: isDed ? "-" : "+", color: "#fde68a" };
+  }
+  const isReward = item.type === "bot_reward";
+  return { label: isReward ? "Task / Yield" : "Wealth Level", sign: isReward ? "+" : "-", color: isReward ? "#34d399" : "#fbbf24" };
 }
 
-// ─── Summary Card ─────────────────────────────────────────────────────────────
-function SummaryCard({ list }: { list: HistoryItem[] }) {
-  const totalDeposits = list
-    .filter(p => p.category === "deposit" && ["completed", "success", "paid"].includes(String(p.status).toLowerCase()))
-    .reduce((s, p) => s + p.amount, 0);
+/** Draws a high-res PNG receipt with diagonal AI-ASOP background watermark and downloads it */
+function downloadReceiptPng(item: HistoryItem, userLabel: string) {
+  const w = 900;
+  const h = 1180;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  const totalWithdrawals = list
-    .filter(p => (p.category === "withdraw" || (p.category === "bot" && p.type !== "bot_reward")) && ["completed", "success", "paid"].includes(String(p.status).toLowerCase()))
-    .reduce((s, p) => s + p.amount, 0);
+  // 1. Obsidian & Gold gradient background
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#0d0d11");
+  bg.addColorStop(0.55, "#191510");
+  bg.addColorStop(1, "#2b1604");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
 
-  const totalCommissions = list
-    .filter(p => (p.category === "commission" || (p.category === "bot" && p.type === "bot_reward")) && ["completed", "success", "paid"].includes(String(p.status).toLowerCase()))
-    .reduce((s, p) => s + p.amount, 0);
+  // 2. Diagonal repeating AI-ASOP background watermark
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate((-28 * Math.PI) / 180);
+  ctx.font = "900 44px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = "rgba(251, 191, 36, 0.065)";
+  ctx.textAlign = "center";
+  for (let y = -900; y <= 900; y += 130) {
+    for (let x = -800; x <= 800; x += 290) {
+      ctx.fillText("AI-ASOP", x, y);
+    }
+  }
+  ctx.restore();
 
-  const stat = (label: string, value: string | number, color?: string) => (
-    <div style={{ textAlign: "center", flex: 1 }}>
-      <div style={{ fontSize: 16, fontWeight: 800, color: color || "var(--text)", letterSpacing: "-0.02em" }}>{value}</div>
-      <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 600, marginTop: 2, textTransform: "uppercase", letterSpacing: "0.05em" }}>{label}</div>
-    </div>
-  );
+  // 3. Outer Gold Frame
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(36, 36, w - 72, h - 72, 28);
+  ctx.stroke();
 
-  return (
-    <div style={{
-      borderRadius: 20,
-      background: "linear-gradient(135deg, #00a651 0%, #007338 100%)",
-      padding: "20px 18px 16px",
-      marginBottom: 20,
-      boxShadow: "0 8px 30px rgba(0,166,81,0.25)",
-      position: "relative",
-      overflow: "hidden",
-    }}>
-      {/* Decorative backdrop glow */}
-      <div style={{ position: "absolute", top: -40, right: -40, width: 140, height: 140, borderRadius: "50%", background: "rgba(255,255,255,0.08)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", bottom: -30, left: -20, width: 100, height: 100, borderRadius: "50%", background: "rgba(255,255,255,0.05)", pointerEvents: "none" }} />
+  // 4. Header Brand
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "900 42px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("AI-ASOP", w / 2, 122);
 
-      <div style={{ fontSize: 11, color: "rgba(255,255,255,0.75)", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 3 }}>
-        Total Deposits Made
-      </div>
-      <div style={{ fontSize: 30, fontWeight: 900, color: "#fff", letterSpacing: "-0.03em", marginBottom: 16 }}>
-        ${fmt(totalDeposits)}
-        <span style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.75)", marginLeft: 6 }}>USD</span>
-      </div>
+  ctx.fillStyle = "rgba(253, 230, 138, 0.78)";
+  ctx.font = "700 18px system-ui, -apple-system, sans-serif";
+  ctx.fillText("OFFICIAL TRANSACTION RECEIPT", w / 2, 158);
 
-      {/* Stats Breakdown Row */}
-      <div style={{
-        display: "flex",
-        background: "rgba(0,0,0,0.18)",
-        borderRadius: 12,
-        padding: "10px 6px",
-      }}>
-        {stat("All Tx", list.length)}
-        <div style={{ width: 1, background: "rgba(255,255,255,0.12)", margin: "0 2px" }} />
-        {stat("Payouts", `$${fmt(totalWithdrawals)}`, "#38bdf8")}
-        <div style={{ width: 1, background: "rgba(255,255,255,0.12)", margin: "0 2px" }} />
-        {stat("Earned", `$${fmt(totalCommissions)}`, "#facc15")}
-      </div>
-    </div>
-  );
-}
+  // Divider
+  ctx.strokeStyle = "rgba(251, 191, 36, 0.25)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(84, 192);
+  ctx.lineTo(w - 84, 192);
+  ctx.stroke();
 
-// ─── Transaction Row ───────────────────────────────────────────────────────────
-function TxRow({
-  item,
-  onClick,
-}: {
-  item: HistoryItem;
-  onClick: () => void;
-}) {
-  const m = statusMeta(item.status);
-  const ref = item.reference || item.orderId || item.id;
+  // 5. Amount & Status
+  const cMeta = categoryMeta(item);
+  const sMeta = statusMeta(item.status);
 
-  // Category visual setup
-  const isCommission = item.category === "commission";
-  const isWithdrawal = item.category === "withdraw";
-  const isAdjustment = item.category === "adjustment";
-  const isBot = item.category === "bot";
-  const isDeposit = item.category === "deposit";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+  ctx.font = "700 18px system-ui, -apple-system, sans-serif";
+  ctx.fillText(cMeta.label.toUpperCase(), w / 2, 245);
 
-  const categoryLabel =
-    isBot ? (item.type === "bot_reward" ? "Mining Yield" : "Bot Activation") :
-    isCommission ? "Commission" :
-    isWithdrawal ? "Withdrawal" :
-    isAdjustment ? "Adjustment" : "Deposit";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 62px system-ui, -apple-system, sans-serif";
+  ctx.fillText(`${cMeta.sign}$${fmt(item.amount)} ${item.currency || "USD"}`, w / 2, 320);
 
-  const categoryColor =
-    isBot ? "#a855f7" :
-    isCommission ? "#facc15" :
-    isWithdrawal ? "#38bdf8" :
-    isAdjustment ? "#14b8a6" : "var(--text)";
+  // Status pill
+  ctx.fillStyle = sMeta.bg;
+  ctx.strokeStyle = sMeta.border;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(w / 2 - 95, 348, 190, 42, 21);
+  ctx.fill();
+  ctx.stroke();
 
-  // Amount formatting
-  const isDebit = isWithdrawal || (isBot && item.type !== "bot_reward") || (isAdjustment && item.amount < 0);
-  const sign = isDebit ? "-" : "+";
-  const amountColor = isDebit ? "#f6465d" : isCommission ? "#facc15" : isBot ? "#a855f7" : "#0ecb81";
+  ctx.fillStyle = sMeta.color;
+  ctx.font = "800 17px system-ui, -apple-system, sans-serif";
+  ctx.fillText(sMeta.label.toUpperCase(), w / 2, 375);
 
-  // Subtitle text
-  const subtext =
-    isBot ? (item.description || item.botName || "AI Trading Bot") :
-    isCommission ? (item.description || `Level ${item.level || 1} Referral Earnings`) :
-    isWithdrawal ? (`To: ${item.destination || item.network || "Account"}`) :
-    isAdjustment ? (item.description || "Admin Balance Update") :
-    (item.network ? `${item.network} · ${shortRef(ref)}` : shortRef(ref));
-
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "14px 16px",
-        borderBottom: "1px solid var(--stroke)",
-        cursor: "pointer",
-        transition: "background 0.15s ease",
-      }}
-      onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,0,0,0.03)")}
-      onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-    >
-      {/* Category Icon */}
-      <div style={{
-        width: 42,
-        height: 42,
-        borderRadius: 14,
-        flexShrink: 0,
-        background:
-          isBot ? "rgba(168,85,247,0.15)" :
-          isCommission ? "rgba(250,204,21,0.15)" :
-          isWithdrawal ? "rgba(56,189,248,0.15)" :
-          isAdjustment ? "rgba(20,184,166,0.15)" :
-          m.bg,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: 18,
-      }}>
-        {isBot ? (
-          "🤖"
-        ) : isCommission ? (
-          "💰"
-        ) : isWithdrawal ? (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="7" y1="17" x2="17" y2="7" />
-            <polyline points="7 7 17 7 17 17" />
-          </svg>
-        ) : isAdjustment ? (
-          "⚖️"
-        ) : (
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0ecb81" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <polyline points="19 12 12 19 5 12" />
-          </svg>
-        )}
-      </div>
-
-      {/* Info: Category label + Status + Subtitle */}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
-          <span style={{ fontWeight: 800, fontSize: 13.5, color: categoryColor }}>
-            {categoryLabel}
-          </span>
-          <StatusBadge status={item.status} />
-        </div>
-        <div style={{
-          fontSize: 12,
-          color: "var(--muted)",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        }}>
-          {subtext}
-        </div>
-      </div>
-
-      {/* Amount + Date */}
-      <div style={{ textAlign: "right", flexShrink: 0 }}>
-        <div style={{ fontWeight: 800, fontSize: 14.5, color: amountColor }}>
-          {sign}${fmt(Math.abs(item.amount))}
-        </div>
-        <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
-          {fmtDate(Number(item.createdAt))}
-        </div>
-      </div>
-
-      {/* Chevron */}
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-        <polyline points="9 18 15 12 9 6" />
-      </svg>
-    </div>
-  );
-}
-
-// ─── Detail Row in Modal ───────────────────────────────────────────────────────
-function DetailRow({ label, value, mono, highlight }: { label: string; value: React.ReactNode; mono?: boolean; highlight?: boolean }) {
-  return (
-    <div style={{
-      display: "flex", justifyContent: "space-between", alignItems: "center",
-      padding: "5px 0", borderBottom: "1px solid rgba(255,255,255,0.06)", gap: 10,
-    }}>
-      <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 500, flexShrink: 0 }}>{label}</span>
-      <span style={{
-        fontSize: 12,
-        fontWeight: highlight ? 800 : 600,
-        color: highlight ? "var(--accent)" : "var(--text)",
-        textAlign: "right",
-        fontFamily: mono ? "monospace" : undefined,
-        whiteSpace: "nowrap",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-      }}>{value}</span>
-    </div>
-  );
-}
-
-// ─── Transaction Detail Modal ──────────────────────────────────────────────────
-function TxModal({ item, onClose }: { item: HistoryItem; onClose: () => void }) {
-  const m = statusMeta(item.status);
-  const ref = item.reference || item.orderId || item.id;
-
-  const isCommission = item.category === "commission";
-  const isWithdrawal = item.category === "withdraw";
-  const isAdjustment = item.category === "adjustment";
-  const isBot = item.category === "bot";
-  const isDeposit = item.category === "deposit";
-  const isDebit = isWithdrawal || (isBot && item.type !== "bot_reward") || (isAdjustment && item.amount < 0);
-
-  const title =
-    isBot ? (item.type === "bot_reward" ? "Mining Yield" : "Bot Activation") :
-    isCommission ? "Referral Commission" :
-    isWithdrawal ? "Withdrawal Payout" :
-    isAdjustment ? "Balance Adjustment" : "Deposit";
-
-  return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 99999,
-        background: "rgba(0,0,0,0.6)",
-        backdropFilter: "blur(4px)",
-        display: "flex",
-        alignItems: "flex-end",
-        justifyContent: "center",
-      }}
-      onClick={onClose}
-    >
-      <div
-        onClick={e => e.stopPropagation()}
-        style={{
-          width: "100%",
-          maxWidth: 440,
-          background: "var(--bg1)",
-          borderRadius: "20px 20px 0 0",
-          border: "1px solid var(--stroke)",
-          boxShadow: "0 -16px 40px rgba(0,0,0,0.35)",
-          animation: "slideUpModal 0.22s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
-      >
-        <style>{`
-          @keyframes slideUpModal {
-            from { transform: translateY(40px); opacity: 0; }
-            to   { transform: translateY(0); opacity: 1; }
-          }
-        `}</style>
-
-        {/* Handle bar */}
-        <div style={{ display: "flex", justifyContent: "center", padding: "8px 0 6px" }}>
-          <div style={{ width: 34, height: 3.5, borderRadius: 999, background: "rgba(255,255,255,0.2)" }} />
-        </div>
-
-        {/* Top Header Row: Horizontal, Ultra-Compact */}
-        <div style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "8px 12px",
-          background: "var(--bg2)",
-          borderRadius: 14,
-          margin: "0 14px 8px",
-          border: "1px solid var(--stroke)",
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            <div style={{
-              width: 36,
-              height: 36,
-              borderRadius: 10,
-              background:
-                isBot ? "rgba(168,85,247,0.15)" :
-                isCommission ? "rgba(250,204,21,0.15)" :
-                isWithdrawal ? "rgba(56,189,248,0.15)" :
-                m.bg,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 18,
-              flexShrink: 0,
-            }}>
-              {isBot ? "🤖" : isCommission ? "💰" : isWithdrawal ? "📤" : isAdjustment ? "⚖️" : "📥"}
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {title}
-              </div>
-              <div style={{ marginTop: 2 }}>
-                <StatusBadge status={item.status} />
-              </div>
-            </div>
-          </div>
-
-          <div style={{ textAlign: "right", flexShrink: 0, marginLeft: 8 }}>
-            <div style={{ fontSize: 18, fontWeight: 900, color: isDebit ? "#f6465d" : isCommission ? "#facc15" : isBot ? "#a855f7" : "#0ecb81", letterSpacing: "-0.02em" }}>
-              {isDebit ? "-" : "+"}${fmt(Math.abs(item.amount))}
-            </div>
-            <div style={{ fontSize: 9.5, fontWeight: 700, color: "var(--muted)" }}>
-              {item.currency || "USD"}
-            </div>
-          </div>
-        </div>
-
-        {/* Details list */}
-        <div style={{ padding: "0 16px 8px" }}>
-          <DetailRow label="Date & Time" value={fmtDateTime(Number(item.createdAt))} />
-          <DetailRow label="Reference ID" value={shortRef(ref)} mono />
-
-          {/* Conditional Category Rows */}
-          {isBot && (
-            <>
-              {item.botName && <DetailRow label="Bot Name" value={item.botName} highlight />}
-              {item.destination && <DetailRow label="Fleet" value={item.destination} />}
-            </>
-          )}
-
-          {isWithdrawal && (
-            <>
-              {item.destination && <DetailRow label="Destination" value={item.destination} />}
-              {item.network && <DetailRow label="Network" value={item.network} />}
-              {item.accountName && <DetailRow label="Account Name" value={item.accountName} />}
-              {item.fee != null && Number(item.fee) > 0 && <DetailRow label="Fee" value={`$${fmt(item.fee)}`} />}
-            </>
-          )}
-
-          {isDeposit && (
-            <>
-              {item.network && <DetailRow label="Network" value={item.network} />}
-              {item.accountNo && <DetailRow label="Account / Phone" value={item.accountNo} />}
-              {item.senderName && <DetailRow label="Sender Name" value={item.senderName} />}
-              {item.botName && <DetailRow label="Bot / Plan" value={item.botName} />}
-            </>
-          )}
-
-          {isCommission && (
-            <>
-              {item.level != null && <DetailRow label="Tier Level" value={`Level ${item.level}`} />}
-              {item.percentage != null && <DetailRow label="Rate" value={`${item.percentage}%`} />}
-              {item.fromPhone && <DetailRow label="Downline User" value={item.fromPhone} />}
-            </>
-          )}
-
-          {item.adminNote && (
-            <DetailRow label="Admin Note" value={item.adminNote} />
-          )}
-
-          {item.description && !item.adminNote && !isCommission && !isBot && (
-            <DetailRow label="Description" value={item.description} />
-          )}
-        </div>
-
-        {/* Action Button */}
-        <div style={{ padding: "0 14px 14px", display: "flex", gap: 8 }}>
-          <button
-            onClick={onClose}
-            style={{
-              flex: 1,
-              height: 38,
-              borderRadius: 10,
-              border: "1px solid var(--stroke)",
-              background: "var(--bg2)",
-              color: "var(--text)",
-              fontWeight: 700,
-              fontSize: 13,
-              cursor: "pointer",
-            }}
-          >
-            Close
-          </button>
-          <Link
-            to={isBot ? "/my-bots" : isCommission ? "/affiliate" : isWithdrawal ? "/withdraw" : "/deposit"}
-            style={{
-              flex: 1.2,
-              height: 38,
-              borderRadius: 10,
-              border: "none",
-              background: "var(--accent)",
-              color: "#fff",
-              fontWeight: 800,
-              fontSize: 13,
-              cursor: "pointer",
-              textDecoration: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {isBot ? "My Bots" : isCommission ? "My Team" : isWithdrawal ? "New Withdrawal" : "New Deposit"}
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Filter Bar ────────────────────────────────────────────────────────────────
-type Filter = "all" | "deposit" | "withdraw" | "bot" | "commission" | "completed" | "pending";
-
-function FilterBar({ active, onChange }: { active: Filter; onChange: (f: Filter) => void }) {
-  const tabs: { key: Filter; label: string }[] = [
-    { key: "all", label: "All" },
-    { key: "deposit", label: "Deposits" },
-    { key: "withdraw", label: "Withdrawals" },
-    { key: "bot", label: "Bots" },
-    { key: "commission", label: "Commissions" },
-    { key: "completed", label: "Completed" },
-    { key: "pending", label: "Pending" },
+  // 6. Detail Rows
+  const rows: Array<[string, string]> = [
+    ["Account", userLabel],
+    ["Reference", String(item.reference || item.id)],
+    ["Date & Time", fmtDateTime(item.createdAt)],
+    ["Category", cMeta.label],
   ];
+  if (item.network) rows.push(["Network", item.network]);
+  if (item.destination) rows.push(["Destination", item.destination]);
+  if (item.accountNo) rows.push(["Account No.", item.accountNo]);
+  if (item.botName) rows.push(["Plan / Item", item.botName]);
+  if (item.fee && Number(item.fee) > 0) rows.push(["Fee", `$${fmt(item.fee)} ${item.currency}`]);
+  if (item.description) rows.push(["Details", item.description.slice(0, 48)]);
 
-  return (
-    <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2, scrollbarWidth: "none" }}>
-      {tabs.map((t) => (
-        <button
-          key={t.key}
-          onClick={() => onChange(t.key)}
-          style={{
-            padding: "7px 15px",
-            borderRadius: 999,
-            border: "none",
-            cursor: "pointer",
-            fontSize: 12,
-            fontWeight: 700,
-            whiteSpace: "nowrap",
-            background: active === t.key ? "var(--accent)" : "var(--bg2)",
-            color: active === t.key ? "#fff" : "var(--muted)",
-            transition: "all 0.2s ease",
-            flexShrink: 0,
-          }}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
-  );
+  let curY = 455;
+  ctx.textAlign = "left";
+  for (const [label, val] of rows) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
+    ctx.font = "600 20px system-ui, -apple-system, sans-serif";
+    ctx.fillText(label, 88, curY);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 20px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(val, w - 88, curY);
+    ctx.textAlign = "left";
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(88, curY + 22);
+    ctx.lineTo(w - 88, curY + 22);
+    ctx.stroke();
+
+    curY += 62;
+  }
+
+  // 7. Footer
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(253, 230, 138, 0.65)";
+  ctx.font = "600 16px system-ui, -apple-system, sans-serif";
+  ctx.fillText("Verified by AI-ASOP Platform • Thank you", w / 2, h - 80);
+
+  const link = document.createElement("a");
+  link.download = `AI-ASOP-Receipt-${String(item.reference || item.id).slice(0, 12)}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function PaymentHistory() {
   const { user } = useAuth();
   const [payments, setPayments] = useState<HistoryItem[]>([]);
   const [withdrawals, setWithdrawals] = useState<HistoryItem[]>([]);
-  const [selected, setSelected] = useState<HistoryItem | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<"all" | TxCategory>("all");
+  const [receiptItem, setReceiptItem] = useState<HistoryItem | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -560,9 +234,7 @@ export default function PaymentHistory() {
       if (pLoaded && wLoaded) setLoading(false);
     };
 
-    // 1. Listen to Deposits & Commissions & Adjustments & Bot Rewards
-    const pRef = ref(db, `userPayments/${user.uid}`);
-    const unsubP = onValue(pRef, (snap) => {
+    const unsubP = onValue(ref(db, `userPayments/${user.uid}`), (snap) => {
       const data = snap.val() as Record<string, any> | null;
       if (data) {
         const list: HistoryItem[] = Object.entries(data).map(([id, val]) => {
@@ -602,9 +274,7 @@ export default function PaymentHistory() {
       checkDone();
     });
 
-    // 2. Listen to Withdrawals & Bot Activations
-    const wRef = ref(db, `withdrawRequests/${user.uid}`);
-    const unsubW = onValue(wRef, (snap) => {
+    const unsubW = onValue(ref(db, `withdrawRequests/${user.uid}`), (snap) => {
       const data = snap.val() as Record<string, any> | null;
       if (data) {
         const list: HistoryItem[] = Object.entries(data).map(([id, val]) => {
@@ -644,181 +314,352 @@ export default function PaymentHistory() {
     };
   }, [user]);
 
-  // Merge deposits, withdrawals, and commissions
-  const list = useMemo(() => {
-    return [...payments, ...withdrawals].sort(
-      (a, b) => Number(b.createdAt) - Number(a.createdAt)
-    );
+  const allItems = useMemo(() => {
+    return [...payments, ...withdrawals].sort((a, b) => b.createdAt - a.createdAt);
   }, [payments, withdrawals]);
 
-  // Apply filters
   const filtered = useMemo(() => {
-    if (filter === "all") return list;
-    if (filter === "deposit") return list.filter(p => p.category === "deposit");
-    if (filter === "withdraw") return list.filter(p => p.category === "withdraw");
-    if (filter === "bot") return list.filter(p => p.category === "bot");
-    if (filter === "commission") return list.filter(p => p.category === "commission");
-    if (filter === "completed") {
-      return list.filter(p => ["completed", "success", "paid"].includes(String(p.status).toLowerCase()));
-    }
-    if (filter === "pending") {
-      return list.filter(p =>
-        !["completed", "success", "paid", "failed", "error", "expired", "cancelled", "rejected"].includes(
-          String(p.status).toLowerCase()
-        )
-      );
-    }
-    return list;
-  }, [list, filter]);
+    if (filter === "all") return allItems;
+    return allItems.filter((i) => i.category === filter);
+  }, [allItems, filter]);
 
-  // Group by date
-  const grouped = useMemo(() => {
-    const groups: Record<string, HistoryItem[]> = {};
-    for (const p of filtered) {
-      const key = fmtDate(Number(p.createdAt));
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(p);
-    }
-    return groups;
-  }, [filtered]);
+  const totalDeposits = allItems
+    .filter((i) => i.category === "deposit" && ["completed", "success", "paid", "approved"].includes(String(i.status).toLowerCase()))
+    .reduce((s, i) => s + i.amount, 0);
 
-  if (loading) {
-    return (
-      <Shell>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "50vh", gap: 16 }}>
-          <div style={{
-            width: 44, height: 44,
-            border: "3px solid rgba(0,166,81,0.15)",
-            borderTopColor: "var(--accent)",
-            borderRadius: "50%",
-            animation: "spinLoader 0.9s linear infinite",
-          }} />
-          <style>{`@keyframes spinLoader { to { transform: rotate(360deg); } }`}</style>
-          <span style={{ fontSize: 13, color: "var(--muted)", fontWeight: 500 }}>Loading transaction history…</span>
-        </div>
-      </Shell>
-    );
-  }
+  const totalWithdraws = allItems
+    .filter((i) => i.category === "withdraw" && ["completed", "success", "paid", "approved"].includes(String(i.status).toLowerCase()))
+    .reduce((s, i) => s + i.amount, 0);
+
+  const totalRewards = allItems
+    .filter((i) => (i.category === "commission" || (i.category === "bot" && i.type === "bot_reward")) && ["completed", "success", "paid"].includes(String(i.status).toLowerCase()))
+    .reduce((s, i) => s + i.amount, 0);
+
+  const userLabel = user?.displayName || user?.email?.replace(/@.*$/, "") || "AI-ASOP Member";
 
   return (
     <Shell>
-      {/* ── Header ── */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ fontSize: 13, color: "var(--muted)", fontWeight: 500, marginBottom: 4 }}>
-          {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
-        </div>
-        <div style={{ fontSize: 22, fontWeight: 800, color: "var(--text)", letterSpacing: "-0.02em" }}>
-          Transaction History
+      {/* ── Obsidian & Gold Ledger Header ── */}
+      <div style={{ ...glassCard, padding: "20px", marginBottom: 16, position: "relative", overflow: "hidden" }}>
+        <div
+          style={{
+            position: "absolute",
+            top: -55,
+            right: -45,
+            width: 170,
+            height: 170,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(251, 191, 36, 0.24) 0%, transparent 70%)",
+            pointerEvents: "none",
+          }}
+        />
+        <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ fontSize: 10.5, fontWeight: 800, color: "#fde68a", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            AI-ASOP Ledger
+          </div>
+          <h1 style={{ margin: "4px 0 4px", fontSize: 22, fontWeight: 900, letterSpacing: "-0.02em" }}>
+            Transaction History
+          </h1>
+          <p style={{ margin: 0, fontSize: 12.5, color: "rgba(255,255,255,0.7)" }}>
+            Tap any transaction to view and save an official AI-ASOP receipt image.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: 8,
+              marginTop: 16,
+              padding: "12px",
+              borderRadius: 14,
+              background: "rgba(255,255,255,0.05)",
+              border: "1px solid rgba(251, 191, 36, 0.18)",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 600 }}>Deposits</div>
+              <div style={{ fontSize: 14.5, fontWeight: 900, color: "#34d399", marginTop: 2 }}>${fmt(totalDeposits)}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 600 }}>Withdrawals</div>
+              <div style={{ fontSize: 14.5, fontWeight: 900, color: "#f87171", marginTop: 2 }}>${fmt(totalWithdraws)}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 600 }}>Rewards</div>
+              <div style={{ fontSize: 14.5, fontWeight: 900, color: "#fbbf24", marginTop: 2 }}>${fmt(totalRewards)}</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ── Not Logged In ── */}
-      {!user && (
-        <div style={{
-          borderRadius: 20, background: "var(--bg1)",
-          border: "1px solid var(--stroke)",
-          padding: "48px 24px", textAlign: "center",
-        }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>🔐</div>
-          <div style={{ fontWeight: 800, fontSize: 18, color: "var(--text)", marginBottom: 8 }}>Sign in to view history</div>
-          <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 24 }}>Log in to access your complete transaction history</div>
-          <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-            <Link to="/register" style={{
-              padding: "12px 24px", borderRadius: 12, fontWeight: 700, fontSize: 14,
-              border: "1px solid var(--stroke)", background: "transparent", color: "var(--text)", textDecoration: "none",
-            }}>Register</Link>
-            <Link to="/login" style={{
-              padding: "12px 24px", borderRadius: 12, fontWeight: 700, fontSize: 14,
-              background: "var(--accent)", color: "#fff", textDecoration: "none",
-            }}>Log In</Link>
-          </div>
+      {/* ── Filter Tabs ── */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 16, overflowX: "auto", paddingBottom: 2 }}>
+        {([
+          { id: "all", label: "All" },
+          { id: "deposit", label: "Deposits" },
+          { id: "withdraw", label: "Withdrawals" },
+          { id: "bot", label: "Wealth & Tasks" },
+          { id: "commission", label: "Commissions" },
+        ] as const).map((t) => {
+          const active = filter === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setFilter(t.id)}
+              style={{
+                padding: "7px 14px",
+                borderRadius: 999,
+                border: active ? "none" : "1px solid rgba(251, 191, 36, 0.25)",
+                cursor: "pointer",
+                fontSize: 12,
+                fontWeight: 800,
+                whiteSpace: "nowrap",
+                background: active ? "linear-gradient(135deg, #fde68a 0%, #f59e0b 100%)" : "rgba(255,255,255,0.06)",
+                color: active ? "#18181b" : "rgba(255,255,255,0.75)",
+              }}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Transactions List ── */}
+      {!user ? (
+        <div style={{ ...glassCard, padding: "32px 20px", textAlign: "center" }}>
+          <Link to="/login" style={{ color: "#fbbf24", fontWeight: 800 }}>Log in to view your history →</Link>
+        </div>
+      ) : loading ? (
+        <div style={{ ...glassCard, padding: "16px 12px" }}>
+          <PremiumSpinner size="md" label="Loading Transactions" sublabel="Fetching your payment history" />
+        </div>
+      ) : filtered.length === 0 ? (
+        <div style={{ ...glassCard, padding: "36px 20px", textAlign: "center" }}>
+          <div style={{ fontSize: 16, fontWeight: 900, marginBottom: 6 }}>No Transactions Found</div>
+          <p style={{ margin: 0, fontSize: 12.5, color: "rgba(255,255,255,0.65)" }}>
+            Your deposits, withdrawals, and task rewards will appear here.
+          </p>
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {filtered.map((item) => {
+            const cMeta = categoryMeta(item);
+            const sMeta = statusMeta(item.status);
+            return (
+              <div
+                key={`${item.category}-${item.id}`}
+                onClick={() => setReceiptItem(item)}
+                style={{
+                  ...glassCard,
+                  borderRadius: 18,
+                  padding: "14px 16px",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                }}
+              >
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 900, fontSize: 14 }}>{cMeta.label}</span>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        fontWeight: 800,
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        background: sMeta.bg,
+                        color: sMeta.color,
+                        border: `1px solid ${sMeta.border}`,
+                      }}
+                    >
+                      {sMeta.label}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.68)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {item.description || item.botName || item.network || item.destination || `Ref #${item.id.slice(0, 10)}`}
+                  </div>
+                  <div style={{ fontSize: 10.5, color: "rgba(255,255,255,0.48)", marginTop: 3 }}>
+                    {fmtDateTime(item.createdAt)}
+                  </div>
+                </div>
+
+                <div style={{ textAlign: "right", flexShrink: 0 }}>
+                  <div style={{ fontSize: 15.5, fontWeight: 900, color: cMeta.color }}>
+                    {cMeta.sign}${fmt(item.amount)}
+                  </div>
+                  <div style={{ fontSize: 10.5, fontWeight: 700, color: "#fde68a", marginTop: 3 }}>
+                    View Receipt ›
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {user && (
+      {/* ── Receipt Modal with AI-ASOP Watermark & Save Image ── */}
+      {receiptItem && (
         <>
-          {/* ── Summary Card ── */}
-          {list.length > 0 && <SummaryCard list={list} />}
-
-          {/* ── Filter Bar + Action Buttons ── */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 16 }}>
-            <FilterBar active={filter} onChange={setFilter} />
-            <Link
-              to="/deposit"
+          <div
+            onClick={() => setReceiptItem(null)}
+            style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.82)", backdropFilter: "blur(8px)", zIndex: 240 }}
+          />
+          <div
+            style={{
+              position: "fixed",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "calc(100% - 28px)",
+              maxWidth: 420,
+              zIndex: 241,
+              borderRadius: 24,
+              background: "linear-gradient(160deg, #121216 0%, #1d1710 60%, #2d1604 100%)",
+              border: "1.5px solid rgba(251, 191, 36, 0.45)",
+              boxShadow: "0 24px 60px rgba(0,0,0,0.75)",
+              padding: "22px 20px",
+              color: "#ffffff",
+              overflow: "hidden",
+            }}
+          >
+            {/* Repeating Diagonal AI-ASOP Watermark */}
+            <div
+              aria-hidden="true"
               style={{
-                display: "inline-flex", alignItems: "center", gap: 6,
-                padding: "7px 15px", borderRadius: 999, flexShrink: 0,
-                background: "var(--accent)", color: "#fff", fontWeight: 700, fontSize: 12,
-                textDecoration: "none",
+                position: "absolute",
+                inset: "-40%",
+                transform: "rotate(-26deg)",
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: 28,
+                alignContent: "center",
+                justifyItems: "center",
+                pointerEvents: "none",
+                userSelect: "none",
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-              Deposit
-            </Link>
-          </div>
-
-          {/* ── Transaction List ── */}
-          <div style={{
-            borderRadius: 20,
-            background: "var(--bg1)",
-            border: "1px solid var(--stroke)",
-            boxShadow: "-6px -6px 14px rgba(255,255,255,0.05), 6px 6px 14px rgba(0,0,0,0.15)",
-            overflow: "hidden",
-          }}>
-            {filtered.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "50px 24px" }}>
-                <div style={{
-                  width: 64, height: 64, borderRadius: 20, margin: "0 auto 16px",
-                  background: "rgba(0,166,81,0.08)", display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 28,
-                }}>
-                  📋
-                </div>
-                <div style={{ fontWeight: 800, fontSize: 16, color: "var(--text)", marginBottom: 6 }}>
-                  No Transactions Found
-                </div>
-                <div style={{ fontSize: 13, color: "var(--muted)", maxWidth: 280, margin: "0 auto 20px", lineHeight: 1.5 }}>
-                  {filter === "all"
-                    ? "Your deposits, withdrawals, and referral commissions will appear here."
-                    : `No ${filter} transactions match this filter.`}
-                </div>
-              </div>
-            ) : (
-              Object.entries(grouped).map(([date, items]) => (
-                <div key={date}>
-                  {/* Date Group Header */}
-                  <div style={{
-                    padding: "9px 16px 6px",
-                    fontSize: 11, fontWeight: 700, color: "var(--muted)",
-                    textTransform: "uppercase", letterSpacing: "0.06em",
-                    background: "rgba(0,0,0,0.02)",
-                    borderBottom: "1px solid var(--stroke)",
-                  }}>
-                    {date}
-                  </div>
-                  {items.map((item) => (
-                    <TxRow key={item.id} item={item} onClick={() => setSelected(item)} />
-                  ))}
-                </div>
-              ))
-            )}
-          </div>
-
-          {/* ── Footer Counter ── */}
-          {filtered.length > 0 && (
-            <div style={{ textAlign: "center", padding: "18px 0 4px", fontSize: 12, color: "var(--muted)" }}>
-              Showing {filtered.length} of {list.length} transaction{list.length !== 1 ? "s" : ""}
+              {Array.from({ length: 18 }).map((_, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    fontSize: 20,
+                    fontWeight: 900,
+                    letterSpacing: "0.08em",
+                    color: "rgba(251, 191, 36, 0.075)",
+                  }}
+                >
+                  AI-ASOP
+                </span>
+              ))}
             </div>
-          )}
-        </>
-      )}
 
-      {/* ── Transaction Detail Modal ── */}
-      {selected && (
-        <TxModal item={selected} onClose={() => setSelected(null)} />
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 900, color: "#fbbf24", letterSpacing: "0.06em" }}>
+                    AI-ASOP
+                  </div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: "rgba(253,230,138,0.75)", letterSpacing: "0.08em" }}>
+                    OFFICIAL RECEIPT
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReceiptItem(null)}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: "50%",
+                    border: "1px solid rgba(255,255,255,0.2)",
+                    background: "rgba(255,255,255,0.08)",
+                    color: "#ffffff",
+                    cursor: "pointer",
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div style={{ textAlign: "center", padding: "12px 0 16px", borderTop: "1px solid rgba(251,191,36,0.2)", borderBottom: "1px solid rgba(251,191,36,0.2)", marginBottom: 14 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.65)", textTransform: "uppercase" }}>
+                  {categoryMeta(receiptItem).label}
+                </div>
+                <div style={{ fontSize: 30, fontWeight: 900, margin: "4px 0 8px" }}>
+                  {categoryMeta(receiptItem).sign}${fmt(receiptItem.amount)} {receiptItem.currency}
+                </div>
+                <span
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    padding: "3px 10px",
+                    borderRadius: 999,
+                    background: statusMeta(receiptItem.status).bg,
+                    color: statusMeta(receiptItem.status).color,
+                    border: `1px solid ${statusMeta(receiptItem.status).border}`,
+                  }}
+                >
+                  {statusMeta(receiptItem.status).label.toUpperCase()}
+                </span>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12.5, marginBottom: 18 }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "rgba(255,255,255,0.6)" }}>Account</span>
+                  <span style={{ fontWeight: 700 }}>{userLabel}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "rgba(255,255,255,0.6)" }}>Reference</span>
+                  <span style={{ fontWeight: 700, fontFamily: "monospace" }}>
+                    {String(receiptItem.reference || receiptItem.id).slice(0, 16)}
+                  </span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "rgba(255,255,255,0.6)" }}>Date</span>
+                  <span style={{ fontWeight: 700 }}>{fmtDateTime(receiptItem.createdAt)}</span>
+                </div>
+                {receiptItem.network && (
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span style={{ color: "rgba(255,255,255,0.6)" }}>Network</span>
+                    <span style={{ fontWeight: 700 }}>{receiptItem.network}</span>
+                  </div>
+                )}
+                {receiptItem.destination && (
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span style={{ color: "rgba(255,255,255,0.6)" }}>Destination</span>
+                    <span style={{ fontWeight: 700 }}>{receiptItem.destination}</span>
+                  </div>
+                )}
+                {receiptItem.description && (
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                    <span style={{ color: "rgba(255,255,255,0.6)" }}>Details</span>
+                    <span style={{ fontWeight: 700, textAlign: "right" }}>{receiptItem.description}</span>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => downloadReceiptPng(receiptItem, userLabel)}
+                style={{
+                  width: "100%",
+                  padding: "13px",
+                  borderRadius: 14,
+                  border: "none",
+                  cursor: "pointer",
+                  background: "linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #b45309 100%)",
+                  color: "#18181b",
+                  fontWeight: 900,
+                  fontSize: 13.5,
+                }}
+              >
+                ⬇ Save Receipt Image (PNG)
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </Shell>
   );

@@ -1166,7 +1166,7 @@ export default function Admin() {
               <span style={{ fontSize: 18 }}>⚡</span>
             </div>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 900, color: "var(--text)", letterSpacing: "-0.01em" }}>AUTEX AI</div>
+              <div style={{ fontSize: 15, fontWeight: 900, color: "var(--text)", letterSpacing: "-0.01em" }}>AI-ASOP</div>
               <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 700 }}>Admin Console</div>
             </div>
           </div>
@@ -2660,7 +2660,7 @@ export default function Admin() {
                                       </div>
                                       <div>
                                         <div>{u.displayName || u.phone || "Registered User"}</div>
-                                        {u.email && <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 500 }}>{u.email}</div>}
+                                        {u.email && <div style={{ fontSize: 11, color: "var(--muted)", fontWeight: 500 }}>{u.email.replace(/@autex\.com$/i, "@aiasop.com")}</div>}
                                       </div>
                                     </div>
                                   </td>
@@ -3505,7 +3505,7 @@ export default function Admin() {
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 10.5, color: "var(--muted)", fontWeight: 700 }}>Joined AUTEX</div>
+                  <div style={{ fontSize: 10.5, color: "var(--muted)", fontWeight: 700 }}>Joined AI-ASOP</div>
                   <div style={{ fontSize: 11.5, color: "var(--text)", fontWeight: 700, marginTop: 2 }}>
                     {fmtDate(editingUser.createdAt)}
                   </div>

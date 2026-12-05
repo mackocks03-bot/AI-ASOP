@@ -40,7 +40,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     id: "ecocash",
     name: "EcoCash",
     category: "mobile",
-    accountName: "AUTEX PAYMENTS",
+    accountName: "AI-ASOP PAYMENTS",
     accountNo: "0771000001",
     currency: "USD",
     minAmount: 5,
@@ -56,7 +56,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     id: "onemoney",
     name: "OneMoney",
     category: "mobile",
-    accountName: "AUTEX PAYMENTS",
+    accountName: "AI-ASOP PAYMENTS",
     accountNo: "0712000001",
     currency: "USD",
     minAmount: 5,
@@ -72,7 +72,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     id: "innbucks",
     name: "InnBucks",
     category: "mobile",
-    accountName: "AUTEX PAYMENTS",
+    accountName: "AI-ASOP PAYMENTS",
     accountNo: "0773000001",
     currency: "USD",
     minAmount: 5,
@@ -88,7 +88,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     id: "telecash",
     name: "TeleCash",
     category: "mobile",
-    accountName: "AUTEX PAYMENTS",
+    accountName: "AI-ASOP PAYMENTS",
     accountNo: "0732000001",
     currency: "USD",
     minAmount: 5,
@@ -105,7 +105,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     name: "Binance / USDT",
     category: "crypto",
     network: "TRC20 · Tron",
-    accountName: "AUTEX BINANCE WALLET",
+    accountName: "AI-ASOP WALLET",
     accountNo: "TYour_USDT_TRC20_Address_Here",
     currency: "USDT",
     minAmount: 5,
@@ -122,7 +122,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     name: "Binance (BNB)",
     category: "crypto",
     network: "BEP20 · BNB Smart Chain",
-    accountName: "AUTEX BINANCE WALLET",
+    accountName: "AI-ASOP WALLET",
     accountNo: "0xYour_BNB_BEP20_Address_Here",
     currency: "BNB",
     minAmount: 5,
@@ -139,7 +139,7 @@ const DEFAULT_METHODS: PaymentMethodItem[] = [
     name: "Bitcoin (BTC)",
     category: "crypto",
     network: "Bitcoin Network",
-    accountName: "AUTEX BINANCE WALLET",
+    accountName: "AI-ASOP WALLET",
     accountNo: "bc1Your_Bitcoin_Address_Here",
     currency: "BTC",
     minAmount: 5,
@@ -225,7 +225,7 @@ export function AdminPaymentAccounts() {
       name: category === "mobile" ? "New Mobile Network" : "Binance / Crypto Network",
       category,
       network: category === "crypto" ? "TRC20 · Tron" : "Mobile Network",
-      accountName: "AUTEX OFFICIAL",
+      accountName: "AI-ASOP OFFICIAL",
       accountNo: "",
       currency: category === "crypto" ? "USDT" : "USD",
       minAmount: 5,
@@ -488,7 +488,7 @@ export function AdminPaymentAccounts() {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--stroke)" }}>
                     <div>
                       <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, textTransform: "uppercase" }}>Account Name</div>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text)" }}>{item.accountName || "AUTEX OFFICIAL"}</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text)" }}>{item.accountName || "AI-ASOP OFFICIAL"}</div>
                     </div>
                     <div style={{ textAlign: "right" }}>
                       <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700, textTransform: "uppercase" }}>Min Deposit</div>
@@ -706,7 +706,7 @@ export function AdminPaymentAccounts() {
                   style={{ width: "100%", marginTop: 4 }}
                   value={editingItem.accountName}
                   onChange={e => setEditingItem({ ...editingItem, accountName: e.target.value })}
-                  placeholder="e.g. AUTEX OFFICIAL / COMPANY NAME"
+                  placeholder="e.g. AI-ASOP OFFICIAL / COMPANY NAME"
                 />
               </div>
 

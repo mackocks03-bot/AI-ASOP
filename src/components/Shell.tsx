@@ -5,7 +5,7 @@ import { onValue, ref } from "firebase/database";
 import { db } from "@/firebase";
 import { Navbar } from "./Navbar";
 import { BottomNav } from "./BottomNav";
-import { WhatsAppBubble } from "./WhatsAppBubble";
+import { SlidingMovieBackdrop } from "./SlidingMovieBackdrop";
 import { useLanguage } from "@/context/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 
@@ -198,7 +198,7 @@ function NetworkDetector() {
           bottom: 24,
           left: "50%",
           transform: "translateX(-50%)",
-          background: "rgba(16, 185, 129, 0.9)",
+          background: "rgba(245, 158, 11, 0.9)",
           backdropFilter: "blur(8px)",
           color: "#fff",
           padding: "10px 20px",
@@ -208,7 +208,7 @@ function NetworkDetector() {
           display: "flex",
           alignItems: "center",
           gap: 8,
-          boxShadow: "0 8px 32px rgba(16,185,129,0.3)",
+          boxShadow: "0 8px 32px rgba(245, 158, 11,0.3)",
           zIndex: 99999,
           animation: "slideUpFade 0.4s ease-out",
         }}>
@@ -332,9 +332,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const isBlocked = settingsLoaded && !authLoading && maintenance.maintenanceMode && !isAdmin;
 
   return (
-    <div className="shell">
-      
-      <NetworkDetector />
+    <>
+      <SlidingMovieBackdrop variant="dark" />
+      <div className="shell" style={{ position: "relative", zIndex: 1 }}>
+        <NetworkDetector />
       {/* Full-screen maintenance block for non-admin users */}
       {isBlocked && <MaintenanceScreen message={maintenance.maintenanceMessage} />}
 
@@ -362,9 +363,9 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
 
       {children}
-      <WhatsAppBubble />
       <BottomNav />
-    </div>
+      </div>
+    </>
   );
 }
 

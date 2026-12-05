@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { BrandLogo } from "@/components/BrandLogo";
 
 function linkCls({ isActive }: { isActive: boolean }) {
   return isActive ? "dock-item active" : "dock-item";
@@ -52,33 +53,9 @@ function LoginPromptModal({
           textAlign: "center",
         }}
       >
-        {/* Crown icon */}
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            margin: "0 auto 16px",
-            borderRadius: 16,
-            background: "linear-gradient(135deg, #1a1400, #050816)",
-            boxShadow: "0 0 0 1px rgba(250,204,21,0.3), 0 8px 28px rgba(250,204,21,0.3)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <svg width="32" height="26" viewBox="0 0 28 24" fill="none">
-            <defs>
-              <linearGradient id="modal-crown" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#fef9c3" />
-                <stop offset="45%" stopColor="#facc15" />
-                <stop offset="100%" stopColor="#a16207" />
-              </linearGradient>
-            </defs>
-            <polygon points="2,22 7,8 14,16 21,8 26,22" fill="url(#modal-crown)" />
-            <circle cx="2" cy="8" r="2.5" fill="#facc15" />
-            <circle cx="14" cy="4" r="2.5" fill="#fef08a" />
-            <circle cx="26" cy="8" r="2.5" fill="#facc15" />
-          </svg>
+        {/* 3D Platform Logo with rotating green ring */}
+        <div style={{ margin: "0 auto 16px", display: "inline-flex" }}>
+          <BrandLogo size={60} ringWidth={3} />
         </div>
 
         <h2
@@ -210,43 +187,38 @@ export function BottomNav() {
         <nav className="bottom-dock">
           {/* Home — always accessible */}
           <NavLink to="/" className={linkCls} end>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 10.5L12 3l9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8.5Z" fill="currentColor" fillOpacity="0.14" />
+              <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6" />
             </svg>
             <span>{t.home}</span>
           </NavLink>
 
-          {/* My Bots — protected */}
+          {/* Wealth — protected */}
           <GuardedDockItem
-            to="/my-bots"
-            label="My Bots"
+            to="/wealth"
+            label="Wealth"
             isGuest={isGuest}
             onGuest={handleGuest}
             icon={
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="10" rx="2" />
-                <circle cx="12" cy="5" r="2" />
-                <path d="M12 7v4" />
-                <line x1="8" y1="16" x2="8" y2="16" strokeWidth="3" strokeLinecap="round" />
-                <line x1="16" y1="16" x2="16" y2="16" strokeWidth="3" strokeLinecap="round" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 17l6-6 4 4 8-8" />
+                <path d="M17 7h4v4" />
+                <path d="M3 21h18" opacity="0.5" />
               </svg>
             }
           />
 
-          {/* Bots — protected */}
+          {/* Tasks — protected */}
           <GuardedDockItem
-            to="/bots"
-            label="Bots"
+            to="/tasks"
+            label="Tasks"
             isGuest={isGuest}
             onGuest={handleGuest}
             icon={
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                <circle cx="12" cy="16" r="1" fill="currentColor" />
-                <line x1="8" y1="16" x2="8" y2="16" strokeWidth="3" strokeLinecap="round" />
-                <line x1="16" y1="16" x2="16" y2="16" strokeWidth="3" strokeLinecap="round" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="3" fill="currentColor" fillOpacity="0.14" />
+                <polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none" />
               </svg>
             }
           />
@@ -258,9 +230,26 @@ export function BottomNav() {
             isGuest={isGuest}
             onGuest={handleGuest}
             icon={
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />
-                <line x1="2" y1="10" x2="22" y2="10" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2" fill="currentColor" fillOpacity="0.14" />
+                <path d="M21 11h-5a2 2 0 0 0 0 4h5v-4Z" fill="currentColor" fillOpacity="0.22" />
+                <circle cx="16.5" cy="13" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+            }
+          />
+
+          {/* History — protected */}
+          <GuardedDockItem
+            to="/payments"
+            label="History"
+            isGuest={isGuest}
+            onGuest={handleGuest}
+            icon={
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.12" />
+                <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5" />
+                <path d="M3.5 4v4.5H8" />
+                <path d="M12 7.5v4.5l3 1.8" />
               </svg>
             }
           />
@@ -272,9 +261,10 @@ export function BottomNav() {
             isGuest={isGuest}
             onGuest={handleGuest}
             icon={
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9.5" fill="currentColor" fillOpacity="0.12" />
+                <circle cx="12" cy="9.5" r="3" />
+                <path d="M6.8 18.8a6 6 0 0 1 10.4 0" />
               </svg>
             }
           />
@@ -293,11 +283,12 @@ export function BottomNav() {
                 width: 7,
                 height: 7,
                 borderRadius: "50%",
-                background: "#d97706",
-                boxShadow: "0 0 6px rgba(217,119,6,0.8)",
+                background: "#fbbf24",
+                boxShadow: "0 0 6px rgba(251,191,36,0.85)",
               }} />
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2.5L4.5 5.8v5.7c0 5 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.5 7.5-10.5V5.8L12 2.5Z" fill="currentColor" fillOpacity="0.16" />
+                <path d="M9.5 12l1.8 1.8 3.5-3.6" />
               </svg>
               <span>Admin</span>
             </NavLink>

@@ -102,7 +102,7 @@ function CountrySheet({ open, onClose, selected, onSelect }: SheetProps) {
               style={{
                 width: "100%", display: "flex", alignItems: "center", gap: 12,
                 padding: "13px 20px",
-                background: c.code === selected.code ? "rgba(0,166,81,0.08)" : "transparent",
+                background: c.code === selected.code ? "rgba(217, 119, 6,0.08)" : "transparent",
                 border: "none", cursor: "pointer",
                 borderBottom: "1px solid var(--stroke)",
               }}
@@ -165,7 +165,7 @@ export default function ForgotPassword() {
     setError(null);
     setSuccess(false);
     try {
-      const generatedEmail = `u${country.dialCode}${digits}@autex.com`;
+      const generatedEmail = `u${country.dialCode}${digits}@aiasop.com`;
       await sendPasswordResetEmail(auth, generatedEmail);
       setSuccess(true);
       setPhone("");
@@ -209,7 +209,7 @@ export default function ForgotPassword() {
             width: "100%", maxWidth: 400,
             background: "var(--bg1)",
             borderRadius: 22,
-            boxShadow: "-6px -6px 14px rgba(255,255,255,0.9), 6px 6px 14px rgba(163,177,198,0.6)",
+            boxShadow: "0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(217, 119, 6, 0.16)",
             padding: "36px 28px 32px",
           }}
         >
@@ -217,9 +217,9 @@ export default function ForgotPassword() {
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <div style={{
               width: 60, height: 60, borderRadius: "50%",
-              background: "linear-gradient(135deg,#00a651,#007a3c)",
+              background: "linear-gradient(135deg,#d97706,#007a3c)",
               display: "inline-flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 4px 16px rgba(0,166,81,0.3)",
+              boxShadow: "0 4px 16px rgba(217, 119, 6,0.3)",
               marginBottom: 12,
             }}>
               <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
@@ -248,19 +248,19 @@ export default function ForgotPassword() {
           {success && (
             <div style={{
               marginBottom: 16, padding: "16px", borderRadius: 12,
-              background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)",
+              background: "rgba(245, 158, 11,0.1)", border: "1px solid rgba(245, 158, 11,0.3)",
               textAlign: "center",
             }}>
               <div style={{
                 display: "inline-flex", alignItems: "center", justifyContent: "center",
                 width: 40, height: 40, borderRadius: "50%",
-                background: "rgba(16,185,129,0.2)", color: "#10b981", marginBottom: 10,
+                background: "rgba(245, 158, 11,0.2)", color: "#f59e0b", marginBottom: 10,
               }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </div>
-              <h3 style={{ margin: "0 0 6px", color: "#10b981", fontSize: 16 }}>Request Received</h3>
+              <h3 style={{ margin: "0 0 6px", color: "#f59e0b", fontSize: 16 }}>Request Received</h3>
               <p style={{ margin: 0, color: "var(--muted)", fontSize: 13 }}>
                 If an account exists with this phone number, reset instructions have been dispatched.
               </p>
@@ -324,9 +324,9 @@ export default function ForgotPassword() {
               disabled={busy}
               style={{
                 height: 50, borderRadius: 14, border: "none", cursor: busy ? "not-allowed" : "pointer",
-                background: busy ? "var(--stroke)" : "linear-gradient(135deg,#00a651,#007a3c)",
+                background: busy ? "var(--stroke)" : "linear-gradient(135deg,#d97706,#007a3c)",
                 color: "#fff", fontSize: 16, fontWeight: 700,
-                boxShadow: busy ? "none" : "0 4px 16px rgba(0,166,81,0.3)",
+                boxShadow: busy ? "none" : "0 4px 16px rgba(217, 119, 6,0.3)",
                 transition: "all .2s",
                 marginTop: 4,
               }}

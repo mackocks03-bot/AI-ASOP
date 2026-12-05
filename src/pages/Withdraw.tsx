@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { push, ref as dbRef, onValue, update } from "firebase/database";
+import { push, ref as dbRef, onValue, update, remove } from "firebase/database";
 import { Shell } from "@/components/Shell";
+import { PremiumSpinner } from "@/components/PremiumSpinner";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/firebase";
 import ecocashLogo   from "@/images/ecocash.png";
@@ -9,6 +10,16 @@ import onemoneyLogo  from "@/images/onemoney.png";
 import telecashLogo  from "@/images/telecash.png";
 
 type TabKey = "mobile" | "crypto";
+
+interface BoundWithdrawAccount {
+  id: string;
+  tab: TabKey;
+  networkId: string;
+  networkName: string;
+  destination: string;
+  accountName: string;
+  createdAt: number;
+}
 
 interface Network {
   id: string;
@@ -26,17 +37,17 @@ interface Network {
 }
 
 const ZW_NETWORKS: Network[] = [
-  { id: "ecocash",  name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 3,  maxAmount: 5000, fee: "8%", hint: "07X XXX XXXX", processingTime: "5–15 min" },
-  { id: "onemoney", name: "OneMoney", logo: onemoneyLogo,                                                                                                      color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 3,  maxAmount: 3000, fee: "8%", hint: "071 XXX XXXX", processingTime: "5–15 min" },
-  { id: "innbucks", name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 3,  maxAmount: 2000, fee: "8%", hint: "077 XXX XXXX", processingTime: "5–30 min" },
-  { id: "telecash", name: "TeleCash", logo: telecashLogo,                                                                                                      color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 3,  maxAmount: 2000, fee: "8%", hint: "073 XXX XXXX", processingTime: "5–30 min" },
+  { id: "ecocash",  name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 2,  maxAmount: 5000, fee: "10%", hint: "07X XXX XXXX", processingTime: "5–15 min" },
+  { id: "onemoney", name: "OneMoney", logo: onemoneyLogo,                                                                                                      color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 2,  maxAmount: 3000, fee: "10%", hint: "071 XXX XXXX", processingTime: "5–15 min" },
+  { id: "innbucks", name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 2,  maxAmount: 2000, fee: "10%", hint: "077 XXX XXXX", processingTime: "5–30 min" },
+  { id: "telecash", name: "TeleCash", logo: telecashLogo,                                                                                                      color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 2,  maxAmount: 2000, fee: "10%", hint: "073 XXX XXXX", processingTime: "5–30 min" },
 ];
 
 const CRYPTO_NETWORKS: Network[] = [
-  { id: "usdt-trc20", name: "USDT",    network: "TRC20 · Tron",           logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",        color: "#26a17b", bg: "rgba(38,161,123,0.10)",  currency: "USDT", minAmount: 3,    maxAmount: 50000, fee: "8%", processingTime: "1–5 min"  },
-  { id: "usdt-erc20", name: "USDT",    network: "ERC20 · Ethereum",        logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",        color: "#627EEA", bg: "rgba(98,126,234,0.10)", currency: "USDT", minAmount: 3,    maxAmount: 50000, fee: "8%", processingTime: "5–10 min" },
-  { id: "bnb-bsc",   name: "BNB",      network: "BEP20 · BNB Smart Chain", logo: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png", color: "#F3BA2F", bg: "rgba(243,186,47,0.10)", currency: "BNB",  minAmount: 0.005, maxAmount: 1000,  fee: "8%", processingTime: "2–5 min"  },
-  { id: "btc",       name: "Bitcoin",  network: "BTC Network",             logo: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",          color: "#F7931A", bg: "rgba(247,147,26,0.10)", currency: "BTC",  minAmount: 0.0001, maxAmount: 10, fee: "8%", processingTime: "10–30 min" },
+  { id: "usdt-trc20", name: "USDT",    network: "TRC20 · Tron",           logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",        color: "#26a17b", bg: "rgba(38,161,123,0.10)",  currency: "USDT", minAmount: 6,    maxAmount: 50000, fee: "10%", processingTime: "1–5 min"  },
+  { id: "usdt-erc20", name: "USDT",    network: "ERC20 · Ethereum",        logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",        color: "#627EEA", bg: "rgba(98,126,234,0.10)", currency: "USDT", minAmount: 6,    maxAmount: 50000, fee: "10%", processingTime: "5–10 min" },
+  { id: "bnb-bsc",   name: "BNB",      network: "BEP20 · BNB Smart Chain", logo: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png", color: "#F3BA2F", bg: "rgba(243,186,47,0.10)", currency: "BNB",  minAmount: 0.005, maxAmount: 1000,  fee: "10%", processingTime: "2–5 min"  },
+  { id: "btc",       name: "Bitcoin",  network: "BTC Network",             logo: "https://assets.coingecko.com/coins/images/1/large/bitcoin.png",          color: "#F7931A", bg: "rgba(247,147,26,0.10)", currency: "BTC",  minAmount: 0.0001, maxAmount: 10, fee: "10%", processingTime: "10–30 min" },
 ];
 
 // ─── Global styles ─────────────────────────────────────────────────────────────
@@ -94,7 +105,7 @@ function FieldStatus({ ok, msg, dirty }: { ok: boolean; msg: string; dirty: bool
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 5 }}>
       {ok ? (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0ecb81" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="20 6 9 17 4 12" />
         </svg>
       ) : (
@@ -102,7 +113,7 @@ function FieldStatus({ ok, msg, dirty }: { ok: boolean; msg: string; dirty: bool
           <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
       )}
-      <span style={{ fontSize: 11, fontWeight: 600, color: ok ? "#0ecb81" : "#f6465d" }}>
+      <span style={{ fontSize: 11, fontWeight: 600, color: ok ? "#fbbf24" : "#f6465d" }}>
         {ok ? "Looks good!" : msg || "Invalid format."}
       </span>
     </div>
@@ -832,6 +843,18 @@ export default function Withdraw() {
   const [sheet3, setSheet3] = useState(false);
   const [done, setDone] = useState(false);
 
+  // Bound withdrawal accounts
+  const [boundAccounts, setBoundAccounts] = useState<BoundWithdrawAccount[]>([]);
+  const [selectedBoundId, setSelectedBoundId] = useState<string>("new");
+  const [editingBoundId, setEditingBoundId] = useState<string | null>(null);
+  const [bindingBusy, setBindingBusy] = useState<boolean>(false);
+  const [bindFeedback, setBindFeedback] = useState<string>("");
+
+  // Page data loading gates (open page only after initial Firebase data loads)
+  const [activeLoaded, setActiveLoaded] = useState<boolean>(false);
+  const [balanceLoaded, setBalanceLoaded] = useState<boolean>(false);
+  const [accountsLoaded, setAccountsLoaded] = useState<boolean>(false);
+
   // Dirty flags for inline validation
   const [destDirty, setDestDirty] = useState(false);
 
@@ -844,7 +867,7 @@ export default function Withdraw() {
   const [isActive, setIsActive] = useState<boolean | null>(() => {
     if (!user) return null;
     try {
-      const cached = localStorage.getItem(`autex_active_${user.uid}`);
+      const cached = localStorage.getItem(`aiasop_active_${user.uid}`);
       if (cached === "false") return false;
       if (cached === "true") return true;
     } catch { /* ignore */ }
@@ -855,7 +878,7 @@ export default function Withdraw() {
   const [totalDeposited, setTotalDeposited] = useState<number>(() => {
     if (!user) return 0;
     try {
-      const cached = Number(localStorage.getItem(`autex_dep_total_${user.uid}`));
+      const cached = Number(localStorage.getItem(`aiasop_dep_total_${user.uid}`));
       return Number.isFinite(cached) && cached > 0 ? cached : 0;
     } catch {
       return 0;
@@ -867,10 +890,12 @@ export default function Withdraw() {
     if (!user) {
       setIsActive(null);
       setDeactivatedAt(null);
+      setActiveLoaded(true);
       return;
     }
+    setActiveLoaded(false);
     try {
-      const cached = localStorage.getItem(`autex_active_${user.uid}`);
+      const cached = localStorage.getItem(`aiasop_active_${user.uid}`);
       if (cached === "false") setIsActive(false);
     } catch { /* ignore */ }
 
@@ -880,13 +905,17 @@ export default function Withdraw() {
     const unsubActive = onValue(activeRef, (snap) => {
       const active = snap.exists() ? snap.val() !== false : true;
       setIsActive(active);
+      setActiveLoaded(true);
       try {
-        localStorage.setItem(`autex_active_${user.uid}`, String(active));
+        localStorage.setItem(`aiasop_active_${user.uid}`, String(active));
         if (active) {
-          localStorage.removeItem(`autex_deactivated_at_${user.uid}`);
+          localStorage.removeItem(`aiasop_deactivated_at_${user.uid}`);
         }
       } catch { /* ignore */ }
-    }, () => setIsActive(true));
+    }, () => {
+      setIsActive(true);
+      setActiveLoaded(true);
+    });
 
     const unsubTs = onValue(tsRef, (snap) => {
       if (snap.exists() && typeof snap.val() === "number") {
@@ -905,7 +934,7 @@ export default function Withdraw() {
     if (isActive !== false || !user) return;
     if (!deactivatedAt) {
       try {
-        const key = `autex_deactivated_at_${user.uid}`;
+        const key = `aiasop_deactivated_at_${user.uid}`;
         const saved = Number(localStorage.getItem(key));
         if (Number.isFinite(saved) && saved > 0) {
           setDeactivatedAt(saved);
@@ -930,8 +959,10 @@ export default function Withdraw() {
     if (!user) {
       setBalance(null);
       setTotalDeposited(0);
+      setBalanceLoaded(true);
       return;
     }
+    setBalanceLoaded(false);
 
     const EXCLUDED_DEP = ["referral_commission", "bot_reward", "admin_adjustment", "commission"];
     const pRef = dbRef(db, `userPayments/${user.uid}`);
@@ -939,6 +970,8 @@ export default function Withdraw() {
 
     let totalDeposits = 0;
     let totalWithdraws = 0;
+    let pDone = false;
+    let wDone = false;
 
     const unsubP = onValue(pRef, (snap) => {
       totalDeposits = 0;
@@ -959,11 +992,16 @@ export default function Withdraw() {
       }
       setTotalDeposited(grossDeposited);
       try {
-        localStorage.setItem(`autex_dep_total_${user.uid}`, String(grossDeposited));
+        localStorage.setItem(`aiasop_dep_total_${user.uid}`, String(grossDeposited));
       } catch { /* ignore */ }
       const bal = Math.max(0, totalDeposits - totalWithdraws);
       setBalance(bal);
+      pDone = true;
+      if (pDone && wDone) setBalanceLoaded(true);
       update(dbRef(db, `users/${user.uid}`), { balance: bal }).catch(() => {});
+    }, () => {
+      pDone = true;
+      if (pDone && wDone) setBalanceLoaded(true);
     });
 
     const unsubW = onValue(wRef, (snap) => {
@@ -979,7 +1017,12 @@ export default function Withdraw() {
       }
       const bal = Math.max(0, totalDeposits - totalWithdraws);
       setBalance(bal);
+      wDone = true;
+      if (pDone && wDone) setBalanceLoaded(true);
       update(dbRef(db, `users/${user.uid}`), { balance: bal }).catch(() => {});
+    }, () => {
+      wDone = true;
+      if (pDone && wDone) setBalanceLoaded(true);
     });
 
     return () => {
@@ -988,13 +1031,174 @@ export default function Withdraw() {
     };
   }, [user]);
 
+  // Listen to user's bound withdrawal accounts
+  useEffect(() => {
+    if (!user) {
+      setBoundAccounts([]);
+      setSelectedBoundId("new");
+      setAccountsLoaded(true);
+      return;
+    }
+    setAccountsLoaded(false);
+    const accRef = dbRef(db, `users/${user.uid}/withdrawAccounts`);
+    const unsub = onValue(accRef, (snap) => {
+      const list: BoundWithdrawAccount[] = [];
+      if (snap.exists()) {
+        snap.forEach((child) => {
+          const v = child.val();
+          if (v && v.destination) {
+            list.push({
+              id: child.key || "",
+              tab: v.tab === "crypto" ? "crypto" : "mobile",
+              networkId: String(v.networkId || ""),
+              networkName: String(v.networkName || ""),
+              destination: String(v.destination || ""),
+              accountName: String(v.accountName || ""),
+              createdAt: Number(v.createdAt || 0),
+            });
+          }
+        });
+      }
+      list.sort((a, b) => b.createdAt - a.createdAt);
+      setBoundAccounts(list);
+      setAccountsLoaded(true);
+    }, () => {
+      setAccountsLoaded(true);
+    });
+    return () => unsub();
+  }, [user]);
+
+  const tabBoundAccounts = boundAccounts.filter((a) => a.tab === tab);
+
+  function applyBoundAccount(acc: BoundWithdrawAccount) {
+    const pool = acc.tab === "mobile" ? ZW_NETWORKS : CRYPTO_NETWORKS;
+    const foundNet = pool.find((n) => n.id === acc.networkId) || null;
+    if (foundNet) setNet(foundNet);
+    setDest(acc.destination);
+    setName(acc.accountName);
+    setSelectedBoundId(acc.id);
+    setEditingBoundId(null);
+    setDestDirty(false);
+    setFormError("");
+    setBindFeedback("");
+  }
+
+  function handleStartEditBound(acc: BoundWithdrawAccount) {
+    const pool = acc.tab === "mobile" ? ZW_NETWORKS : CRYPTO_NETWORKS;
+    const foundNet = pool.find((n) => n.id === acc.networkId) || null;
+    if (foundNet) setNet(foundNet);
+    setDest(acc.destination);
+    setName(acc.accountName);
+    setEditingBoundId(acc.id);
+    setSelectedBoundId("new");
+    setDestDirty(false);
+    setFormError("");
+    setBindFeedback("");
+  }
+
+  // Auto-select first bound account for the active tab if fields are currently empty
+  useEffect(() => {
+    if (tabBoundAccounts.length > 0 && selectedBoundId === "new" && !editingBoundId && !destination && !accountName) {
+      applyBoundAccount(tabBoundAccounts[0]);
+    }
+  }, [tab, boundAccounts.length]);
+
+  async function handleBindNow() {
+    setFormError("");
+    setBindFeedback("");
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    if (!selectedNet) {
+      setFormError("Please select a network first.");
+      return;
+    }
+    if (!destination.trim()) {
+      setDestDirty(true);
+      setFormError(tab === "mobile" ? "Please enter your phone number." : "Please enter your wallet address.");
+      return;
+    }
+    setDestDirty(true);
+    if (tab === "mobile") {
+      const v = validateZwPhone(destination);
+      if (!v.ok) { setFormError(v.msg || "Please enter a valid Zimbabwe phone number."); return; }
+    } else {
+      const v = validateCryptoAddr(destination, selectedNet.id);
+      if (!v.ok) { setFormError(v.msg || "Please enter a valid wallet address."); return; }
+    }
+    if (!accountName.trim()) {
+      setFormError("Please enter the account holder name.");
+      return;
+    }
+    const duplicate = boundAccounts.find(
+      (a) =>
+        a.id !== editingBoundId &&
+        a.tab === tab &&
+        a.networkId === selectedNet.id &&
+        a.destination.trim().toLowerCase() === destination.trim().toLowerCase()
+    );
+    if (duplicate) {
+      applyBoundAccount(duplicate);
+      setBindFeedback("Account is already bound and selected.");
+      return;
+    }
+    setBindingBusy(true);
+    try {
+      const payload = {
+        tab,
+        networkId: selectedNet.id,
+        networkName: selectedNet.name + (selectedNet.network ? ` (${selectedNet.network})` : ""),
+        destination: destination.trim(),
+        accountName: accountName.trim(),
+        updatedAt: Date.now(),
+      };
+      if (editingBoundId) {
+        await update(dbRef(db, `users/${user.uid}/withdrawAccounts/${editingBoundId}`), payload);
+        setSelectedBoundId(editingBoundId);
+        setEditingBoundId(null);
+        setBindFeedback("Withdrawal account updated!");
+      } else {
+        const newRef = await push(dbRef(db, `users/${user.uid}/withdrawAccounts`), {
+          ...payload,
+          createdAt: Date.now(),
+        });
+        if (newRef.key) setSelectedBoundId(newRef.key);
+        setBindFeedback("Withdrawal account bound! You can select it anytime.");
+      }
+    } catch {
+      setFormError(editingBoundId ? "Could not update account. Please try again." : "Could not bind account. Please try again.");
+    } finally {
+      setBindingBusy(false);
+    }
+  }
+
+  async function handleUnbindAccount(id: string) {
+    if (!user || !id) return;
+    try {
+      await remove(dbRef(db, `users/${user.uid}/withdrawAccounts/${id}`));
+      if (selectedBoundId === id || editingBoundId === id) {
+        setSelectedBoundId("new");
+        setEditingBoundId(null);
+        setDest("");
+        setName("");
+        setDestDirty(false);
+      }
+    } catch {
+      setFormError("Failed to remove bound account.");
+    }
+  }
+
   function switchTab(t: TabKey) {
     setTab(t);
     setNet(null);
     setAmount("");
     setDest("");
     setName("");
+    setSelectedBoundId("new");
+    setEditingBoundId(null);
     setFormError("");
+    setBindFeedback("");
     setDestDirty(false);
     setSheet1(false);
     setSheet2(false);
@@ -1007,7 +1211,10 @@ export default function Withdraw() {
     setAmount("");
     setDest("");
     setName("");
+    setSelectedBoundId("new");
+    setEditingBoundId(null);
     setFormError("");
+    setBindFeedback("");
     setDestDirty(false);
     setSheet1(false);
     setSheet2(false);
@@ -1019,17 +1226,21 @@ export default function Withdraw() {
 
   const quickAmounts =
     tab === "mobile"
-      ? [3, 10, 20, 50, 100]
+      ? [2, 5, 10, 20, 50]
       : selectedNet?.id === "btc"
       ? [0.0001, 0.0005, 0.001, 0.005]
       : selectedNet?.id === "bnb-bsc"
       ? [0.005, 0.01, 0.05, 0.1]
-      : [3, 10, 20, 50, 100];
+      : [6, 10, 20, 50, 100];
 
   function handleProceed() {
     setFormError("");
     if (!user) {
       navigate("/login");
+      return;
+    }
+    if (tabBoundAccounts.length === 0 || selectedBoundId === "new") {
+      setFormError("Please bind a withdrawal account first before withdrawing.");
       return;
     }
     if (!selectedNet) {
@@ -1045,7 +1256,7 @@ export default function Withdraw() {
       setFormError(`Maximum withdrawal is ${selectedNet.maxAmount} ${selectedNet.currency}.`);
       return;
     }
-    if (balance !== null && amt > balance && tab === "mobile") {
+    if (balance !== null && amt > balance && (tab === "mobile" || selectedNet.currency === "USDT")) {
       setFormError(`Insufficient balance. Available: $${balance.toFixed(2)} USD.`);
       return;
     }
@@ -1069,6 +1280,26 @@ export default function Withdraw() {
     setSheet2(true);
   }
 
+  if (user && (!activeLoaded || !balanceLoaded || !accountsLoaded)) {
+    return (
+      <Shell>
+        <div
+          style={{
+            minHeight: "65vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <PremiumSpinner
+            label="Loading Withdraw"
+            sublabel="Syncing your balance & bound accounts"
+          />
+        </div>
+      </Shell>
+    );
+  }
+
   if (done) {
     return (
       <Shell>
@@ -1082,7 +1313,7 @@ export default function Withdraw() {
             borderRadius: 20,
             background: "var(--bg1)",
             border: "1px solid rgba(255,255,255,0.4)",
-            boxShadow: "-6px -6px 14px rgba(255,255,255,1), 6px 6px 14px rgba(163,177,198,0.6)",
+            boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)",
           }}
         >
           <SuccessScreen onReset={reset} />
@@ -1250,7 +1481,7 @@ export default function Withdraw() {
                           margin: 0,
                           fontSize: 15.5,
                           fontWeight: 900,
-                          color: "#ffffff",
+                          color: "rgba(255, 255, 255, 0.07)",
                           letterSpacing: "-0.02em",
                           lineHeight: 1.15,
                         }}
@@ -1383,7 +1614,7 @@ export default function Withdraw() {
                         padding: "10px 14px",
                         borderRadius: 12,
                         border: `1.5px solid ${copiedGate ? "rgba(74,222,128,0.5)" : "rgba(239,68,68,0.4)"}`,
-                        background: copiedGate ? "rgba(0,166,81,0.22)" : "rgba(239,68,68,0.12)",
+                        background: copiedGate ? "rgba(217, 119, 6,0.22)" : "rgba(239,68,68,0.12)",
                         color: copiedGate ? "#4ade80" : "#fca5a5",
                         fontWeight: 800,
                         fontSize: 12.5,
@@ -1421,12 +1652,12 @@ export default function Withdraw() {
                         padding: "11px 14px",
                         borderRadius: 12,
                         border: "none",
-                        background: "linear-gradient(135deg, #00a651 0%, #007a3c 100%)",
-                        color: "#ffffff",
+                        background: "linear-gradient(135deg, #d97706 0%, #007a3c 100%)",
+                        color: "rgba(255, 255, 255, 0.07)",
                         fontWeight: 900,
                         fontSize: 13,
                         cursor: "pointer",
-                        boxShadow: "0 6px 18px rgba(0,166,81,0.35)",
+                        boxShadow: "0 6px 18px rgba(217, 119, 6,0.35)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -1518,7 +1749,7 @@ export default function Withdraw() {
             {
               key: "mobile" as TabKey,
               label: "Mobile Money",
-              sub: "Zimbabwe Networks",
+              sub: "Zimbabwe · Min $2",
               icon: (
                 <svg
                   width="18"
@@ -1537,8 +1768,8 @@ export default function Withdraw() {
             },
             {
               key: "crypto" as TabKey,
-              label: "Crypto",
-              sub: "BTC · USDT · BNB",
+              label: "Binance / Crypto",
+              sub: "USDT · BNB · Min $6",
               icon: (
                 <img
                   src="https://bin.bnbstatic.com/static/images/common/logo.png"
@@ -1591,11 +1822,196 @@ export default function Withdraw() {
           borderRadius: 18,
           background: "var(--bg1)",
           border: "1px solid rgba(255,255,255,0.4)",
-          boxShadow: "-6px -6px 14px rgba(255,255,255,1), 6px 6px 14px rgba(163,177,198,0.6)",
+          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.55)",
           padding: "16px",
         }}
       >
-        {/* Network */}
+        {/* Bound Withdrawal Accounts */}
+        {user && (
+          <div style={{ marginBottom: 14 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: 7,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  color: "var(--muted)",
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                }}
+              >
+                Bound {tab === "mobile" ? "Mobile" : "Binance / Crypto"} Accounts
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedBoundId("new");
+                  setEditingBoundId(null);
+                  setDest("");
+                  setName("");
+                  setDestDirty(false);
+                  setBindFeedback("");
+                  setFormError("");
+                }}
+                style={{
+                  border: "1px solid rgba(251,191,36,0.35)",
+                  background: selectedBoundId === "new" && !editingBoundId ? "rgba(251,191,36,0.16)" : "transparent",
+                  color: "#fbbf24",
+                  borderRadius: 999,
+                  padding: "3px 9px",
+                  fontSize: 10,
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                + Bind New
+              </button>
+            </div>
+
+            {tabBoundAccounts.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                {tabBoundAccounts.map((acc) => {
+                  const active = selectedBoundId === acc.id;
+                  const shortDest =
+                    acc.destination.length > 18
+                      ? `${acc.destination.slice(0, 8)}…${acc.destination.slice(-6)}`
+                      : acc.destination;
+                  return (
+                    <div
+                      key={acc.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        padding: "8px 10px",
+                        borderRadius: 10,
+                        background: active ? "rgba(37,99,235,0.12)" : "var(--bg2)",
+                        border: `1.5px solid ${active ? "#2563eb" : "var(--stroke)"}`,
+                        cursor: "pointer",
+                        transition: "all 0.15s ease",
+                      }}
+                      onClick={() => applyBoundAccount(acc)}
+                    >
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontSize: 11.5, fontWeight: 800, color: "var(--text)" }}>
+                            {acc.accountName}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 9.5,
+                              fontWeight: 700,
+                              padding: "1px 6px",
+                              borderRadius: 999,
+                              background: "rgba(251,191,36,0.14)",
+                              color: "#fbbf24",
+                            }}
+                          >
+                            {acc.networkName}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 11,
+                            color: "var(--muted)",
+                            fontFamily: acc.tab === "crypto" ? "monospace" : undefined,
+                            marginTop: 2,
+                          }}
+                        >
+                          {acc.tab === "mobile" ? `+263 ${shortDest}` : shortDest}
+                        </div>
+                      </div>
+                      {active && (
+                        <span style={{ fontSize: 9.5, fontWeight: 800, color: "#60a5fa" }}>
+                          SELECTED
+                        </span>
+                      )}
+                      {editingBoundId === acc.id && (
+                        <span style={{ fontSize: 9.5, fontWeight: 800, color: "#fbbf24" }}>
+                          EDITING
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        title="Edit account"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartEditBound(acc);
+                        }}
+                        style={{
+                          border: "none",
+                          background: "rgba(251,191,36,0.14)",
+                          color: "#fbbf24",
+                          borderRadius: 7,
+                          width: 26,
+                          height: 26,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 20h9" />
+                          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        title="Unbind account"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUnbindAccount(acc.id);
+                        }}
+                        style={{
+                          border: "none",
+                          background: "rgba(246,70,93,0.10)",
+                          color: "#f6465d",
+                          borderRadius: 7,
+                          width: 26,
+                          height: 26,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        </svg>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: 9,
+                  background: "var(--bg2)",
+                  border: "1px dashed var(--stroke)",
+                  fontSize: 11,
+                  color: "var(--muted)",
+                }}
+              >
+                No bound {tab === "mobile" ? "mobile money" : "Binance / crypto"} accounts yet. Enter your details below to bind one.
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Network (only in bind mode or signed out) */}
+        {(!user || tabBoundAccounts.length === 0 || selectedBoundId === "new") && (
         <div style={{ marginBottom: 13 }}>
           <div
             style={{
@@ -1619,8 +2035,10 @@ export default function Withdraw() {
             onClick={() => setSheet1(true)}
           />
         </div>
+        )}
 
-        {/* Amount */}
+        {/* Amount (only when a bound account is selected) */}
+        {user && tabBoundAccounts.length > 0 && selectedBoundId !== "new" && (
         <div style={{ marginBottom: 13 }}>
           <div
             style={{
@@ -1720,7 +2138,11 @@ export default function Withdraw() {
             ))}
           </div>
         </div>
+        )}
 
+        {/* Destination & Account Name inputs (only in bind mode, never for direct un-bound withdrawal) */}
+        {(!user || tabBoundAccounts.length === 0 || selectedBoundId === "new") && (
+        <>
         {/* Destination: phone or wallet */}
         <div style={{ marginBottom: 13 }}>
           <div
@@ -1743,7 +2165,7 @@ export default function Withdraw() {
             <div>
               <div style={{
                 display: "flex",
-                border: `1.5px solid ${destDirty ? (destVal.ok ? "#0ecb81" : "#f6465d") : "var(--stroke)"}`,
+                border: `1.5px solid ${destDirty ? (destVal.ok ? "#fbbf24" : "#f6465d") : "var(--stroke)"}`,
                 borderRadius: 9,
                 overflow: "hidden",
                 background: "var(--bg2)",
@@ -1766,7 +2188,7 @@ export default function Withdraw() {
                 <input
                   type="tel"
                   value={destination}
-                  onChange={(e) => { setDest(e.target.value); setDestDirty(true); }}
+                  onChange={(e) => { setDest(e.target.value); setDestDirty(true); setSelectedBoundId("new"); }}
                   placeholder={selectedNet?.hint || "07X XXX XXXX"}
                   maxLength={10}
                   style={{
@@ -1789,7 +2211,7 @@ export default function Withdraw() {
               <input
                 type="text"
                 value={destination}
-                onChange={(e) => { setDest(e.target.value); setDestDirty(true); }}
+                onChange={(e) => { setDest(e.target.value); setDestDirty(true); setSelectedBoundId("new"); }}
                 placeholder={
                   selectedNet?.id === "usdt-trc20" ? "T... (34 chars, TRC20)" :
                   selectedNet?.id === "usdt-erc20" ? "0x... (42 chars, ERC20)" :
@@ -1801,7 +2223,7 @@ export default function Withdraw() {
                   width: "100%",
                   padding: "10px 11px",
                   borderRadius: 9,
-                  border: `1.5px solid ${destDirty ? (destVal.ok ? "#0ecb81" : "#f6465d") : "var(--stroke)"}`,
+                  border: `1.5px solid ${destDirty ? (destVal.ok ? "#fbbf24" : "#f6465d") : "var(--stroke)"}`,
                   background: "var(--bg2)",
                   fontSize: 16,
                   fontWeight: 600,
@@ -1811,8 +2233,8 @@ export default function Withdraw() {
                   fontFamily: "monospace",
                   transition: "border-color 0.2s",
                 }}
-                onFocus={(e) => (e.target.style.borderColor = destDirty ? (destVal.ok ? "#0ecb81" : "#f6465d") : "#f6465d")}
-                onBlur={(e) => { setDestDirty(true); e.target.style.borderColor = destVal.ok ? "#0ecb81" : (destination ? "#f6465d" : "var(--stroke)"); }}
+                onFocus={(e) => (e.target.style.borderColor = destDirty ? (destVal.ok ? "#fbbf24" : "#f6465d") : "#f6465d")}
+                onBlur={(e) => { setDestDirty(true); e.target.style.borderColor = destVal.ok ? "#fbbf24" : (destination ? "#f6465d" : "var(--stroke)"); }}
               />
               <FieldStatus ok={destVal.ok} msg={destVal.msg} dirty={destDirty} />
             </div>
@@ -1836,7 +2258,7 @@ export default function Withdraw() {
           <input
             type="text"
             value={accountName}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => { setName(e.target.value); setSelectedBoundId("new"); }}
             placeholder="Name registered on your account"
             style={{
               width: "100%",
@@ -1855,9 +2277,28 @@ export default function Withdraw() {
             onBlur={(e) => (e.target.style.borderColor = "var(--stroke)")}
           />
         </div>
+        </>
+        )}
+
+        {bindFeedback && (
+          <div
+            style={{
+              marginBottom: 11,
+              padding: "7px 10px",
+              borderRadius: 8,
+              background: "rgba(16,185,129,0.12)",
+              border: "1px solid rgba(16,185,129,0.28)",
+              color: "#34d399",
+              fontSize: 11,
+              fontWeight: 700,
+            }}
+          >
+            {bindFeedback}
+          </div>
+        )}
 
         {/* Summary strip */}
-        {selectedNet && amount && parseFloat(amount) >= selectedNet.minAmount && (
+        {user && tabBoundAccounts.length > 0 && selectedBoundId !== "new" && selectedNet && amount && parseFloat(amount) >= selectedNet.minAmount && (
           <div
             style={{
               padding: "8px 11px",
@@ -1902,29 +2343,92 @@ export default function Withdraw() {
           </div>
         )}
 
-        <button
-          onClick={handleProceed}
-          style={{
-            width: "100%",
-            padding: "12px",
-            borderRadius: 11,
-            border: "none",
-            background: "#2563eb",
-            color: "#fff",
-            fontSize: 13,
-            fontWeight: 800,
-            cursor: "pointer",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 6,
-          }}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 19V5M5 12l7-7 7 7" />
-          </svg>
-          {user ? "Review Withdrawal" : "Sign In to Withdraw"}
-        </button>
+        {user && (tabBoundAccounts.length === 0 || selectedBoundId === "new") ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <button
+              type="button"
+              disabled={bindingBusy}
+              onClick={handleBindNow}
+              style={{
+                width: "100%",
+                padding: "12px",
+                borderRadius: 11,
+                border: "none",
+                background: bindingBusy
+                  ? "rgba(251,191,36,0.45)"
+                  : "linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)",
+                color: "#090b10",
+                fontSize: 13,
+                fontWeight: 900,
+                cursor: bindingBusy ? "not-allowed" : "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              {bindingBusy
+                ? editingBoundId
+                  ? "Saving Changes…"
+                  : "Binding Account…"
+                : editingBoundId
+                ? "Save Changes"
+                : "Bind Account"}
+            </button>
+            {tabBoundAccounts.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target =
+                    (editingBoundId && tabBoundAccounts.find((a) => a.id === editingBoundId)) ||
+                    tabBoundAccounts[0];
+                  if (target) applyBoundAccount(target);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "9px",
+                  borderRadius: 10,
+                  border: "1px solid var(--stroke)",
+                  background: "transparent",
+                  color: "var(--muted)",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {editingBoundId ? "Cancel Edit" : "Cancel & Use Bound Account"}
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            onClick={handleProceed}
+            style={{
+              width: "100%",
+              padding: "12px",
+              borderRadius: 11,
+              border: "none",
+              background: "#2563eb",
+              color: "#fff",
+              fontSize: 13,
+              fontWeight: 800,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+            {user ? "Review Withdrawal" : "Sign In to Withdraw"}
+          </button>
+        )}
         {!user && (
           <div style={{ textAlign: "center", marginTop: 8, fontSize: 11.5, color: "var(--muted)" }}>
             <Link to="/login" style={{ color: "var(--accent)", fontWeight: 700 }}>

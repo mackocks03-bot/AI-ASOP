@@ -54,10 +54,10 @@ export default function Affiliate() {
         const userSnap = await get(userRef);
 
         let code = "";
-        if (userSnap.exists() && userSnap.val().affiliateCode) {
-          code = userSnap.val().affiliateCode;
+        if (userSnap.exists() && userSnap.val().affiliateCode && /^\d+$/.test(String(userSnap.val().affiliateCode))) {
+          code = String(userSnap.val().affiliateCode);
         } else {
-          code = Math.random().toString(36).substring(2, 8).toUpperCase();
+          code = String(Math.floor(100000 + Math.random() * 900000));
           await set(ref(db, `users/${user!.uid}/affiliateCode`), code);
         }
 
@@ -192,7 +192,7 @@ export default function Affiliate() {
   const shareWhatsApp = () => {
     if (!affiliateCode) return;
     const text = encodeURIComponent(
-      `Join AUTEX AI Crypto platform using my referral code *${affiliateCode}* and start earning today! Direct 12% commission + 3-tier rewards. Register here: ${referralLink}`
+      `Join AI-ASOP platform using my referral code *${affiliateCode}* and start earning today! Direct 12% commission + 3-tier rewards. Register here: ${referralLink}`
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
@@ -200,7 +200,7 @@ export default function Affiliate() {
   const shareTelegram = () => {
     if (!affiliateCode) return;
     const text = encodeURIComponent(
-      `Join AUTEX AI Crypto platform with my referral code ${affiliateCode}! Sign up here:`
+      `Join AI-ASOP platform with my referral code ${affiliateCode}! Sign up here:`
     );
     window.open(`https://t.me/share/url?url=${encodeURIComponent(referralLink)}&text=${text}`, "_blank");
   };
@@ -208,7 +208,7 @@ export default function Affiliate() {
   const shareTwitter = () => {
     if (!affiliateCode) return;
     const text = encodeURIComponent(
-      `Join AUTEX AI Crypto platform using referral code ${affiliateCode}! Trade & earn 3-tier affiliate rewards: ${referralLink}`
+      `Join AI-ASOP platform using referral code ${affiliateCode}! Earn 3-tier affiliate rewards: ${referralLink}`
     );
     window.open(`https://twitter.com/intent/tweet?text=${text}`, "_blank");
   };
@@ -332,11 +332,11 @@ export default function Affiliate() {
           </span>
         </div>
 
-        <h1 style={{ fontSize: "clamp(18px, 4.5vw, 22px)", fontWeight: 900, color: "#ffffff", margin: "0 0 6px", letterSpacing: "-0.02em" }}>
+        <h1 style={{ fontSize: "clamp(18px, 4.5vw, 22px)", fontWeight: 900, color: "rgba(255, 255, 255, 0.07)", margin: "0 0 6px", letterSpacing: "-0.02em" }}>
           Invite Friends. Earn 15% on Every Deposit.
         </h1>
         <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.75)", margin: "0 0 16px", lineHeight: 1.5, maxWidth: 360 }}>
-          Earn <strong style={{ color: "#f0b90b" }}>12% Direct</strong> + <strong style={{ color: "#0ecb81" }}>2% Level 2</strong> + <strong style={{ color: "#60a5fa" }}>1% Level 3</strong> automatically on <strong style={{ color: "#ffffff", textDecoration: "underline" }}>every single deposit</strong> made by your downliners — not just their first deposit!
+          Earn <strong style={{ color: "#f0b90b" }}>12% Direct</strong> + <strong style={{ color: "#fbbf24" }}>2% Level 2</strong> + <strong style={{ color: "#60a5fa" }}>1% Level 3</strong> automatically on <strong style={{ color: "rgba(255, 255, 255, 0.07)", textDecoration: "underline" }}>every single deposit</strong> made by your downliners — not just their first deposit!
         </p>
 
         {/* 3 Metric Chips */}
@@ -351,11 +351,11 @@ export default function Affiliate() {
         >
           <div>
             <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase" }}>Total Network</div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", marginTop: 2 }}>{totalNetworkCount}</div>
+            <div style={{ fontSize: 20, fontWeight: 900, color: "rgba(255, 255, 255, 0.07)", marginTop: 2 }}>{totalNetworkCount}</div>
           </div>
           <div>
             <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase" }}>Direct Rate</div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: "#0ecb81", marginTop: 2 }}>12%</div>
+            <div style={{ fontSize: 20, fontWeight: 900, color: "#fbbf24", marginTop: 2 }}>12%</div>
           </div>
           <div>
             <div style={{ fontSize: 10, color: "rgba(255,255,255,0.6)", fontWeight: 700, textTransform: "uppercase" }}>Total Earned</div>
@@ -401,8 +401,8 @@ export default function Affiliate() {
               onClick={copyCode}
               style={{
                 border: "none",
-                background: copiedCode ? "rgba(14,203,129,0.15)" : "rgba(240,185,11,0.15)",
-                color: copiedCode ? "#0ecb81" : "#d97706",
+                background: copiedCode ? "rgba(251, 191, 36,0.15)" : "rgba(240,185,11,0.15)",
+                color: copiedCode ? "#fbbf24" : "#d97706",
                 padding: "6px 14px",
                 borderRadius: 8,
                 fontSize: 12,
@@ -467,8 +467,8 @@ export default function Affiliate() {
               onClick={copyLink}
               style={{
                 border: "none",
-                background: copiedLink ? "#0ecb81" : "var(--accent)",
-                color: "#ffffff",
+                background: copiedLink ? "#fbbf24" : "var(--accent)",
+                color: "rgba(255, 255, 255, 0.07)",
                 padding: "8px 16px",
                 borderRadius: 9,
                 fontSize: 12,
@@ -478,7 +478,7 @@ export default function Affiliate() {
                 alignItems: "center",
                 gap: 5,
                 flexShrink: 0,
-                boxShadow: "0 3px 10px rgba(0,166,81,0.25)",
+                boxShadow: "0 3px 10px rgba(217, 119, 6,0.25)",
                 transition: "all 0.15s",
               }}
             >
@@ -604,13 +604,13 @@ export default function Affiliate() {
             style={{
               padding: "12px 6px",
               borderRadius: 14,
-              border: `1.5px solid ${activeTab === "l1" ? "#00a651" : "var(--stroke)"}`,
-              background: activeTab === "l1" ? "rgba(0,166,81,0.08)" : "var(--bg2)",
+              border: `1.5px solid ${activeTab === "l1" ? "#d97706" : "var(--stroke)"}`,
+              background: activeTab === "l1" ? "rgba(217, 119, 6,0.08)" : "var(--bg2)",
               cursor: "pointer",
               transition: "all 0.15s ease",
             }}
           >
-            <div style={{ fontSize: 10, fontWeight: 700, color: "#00a651", textTransform: "uppercase" }}>Level 1</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: "#d97706", textTransform: "uppercase" }}>Level 1</div>
             <div style={{ fontSize: 20, fontWeight: 900, color: "var(--text)", margin: "4px 0" }}>12%</div>
             <div style={{ fontSize: 10, color: "var(--muted)" }}>Direct ({level1.length})</div>
           </div>
@@ -650,8 +650,8 @@ export default function Affiliate() {
           </div>
         </div>
 
-        <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "rgba(0,166,81,0.06)", border: "1px dashed rgba(0,166,81,0.3)", display: "flex", alignItems: "center", gap: 8 }}>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00a651" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+        <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "rgba(217, 119, 6,0.06)", border: "1px dashed rgba(217, 119, 6,0.3)", display: "flex", alignItems: "center", gap: 8 }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
             <circle cx="12" cy="12" r="10" />
             <path d="M12 16v-4" />
             <path d="M12 8h.01" />
@@ -681,8 +681,8 @@ export default function Affiliate() {
             style={{
               padding: "7px 12px",
               borderRadius: 999,
-              border: activeTab === "l1" ? "1.5px solid #00a651" : "1px solid var(--stroke)",
-              background: activeTab === "l1" ? "#00a651" : "var(--bg2)",
+              border: activeTab === "l1" ? "1.5px solid #d97706" : "1px solid var(--stroke)",
+              background: activeTab === "l1" ? "#d97706" : "var(--bg2)",
               color: activeTab === "l1" ? "#fff" : "var(--text)",
               fontSize: 11.5,
               fontWeight: 800,
@@ -750,7 +750,7 @@ export default function Affiliate() {
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
               <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--muted)" }}>Direct Invited Members</span>
-              <span style={{ fontSize: 11, fontWeight: 800, color: "#00a651", background: "rgba(0,166,81,0.1)", padding: "2px 8px", borderRadius: 6 }}>12% Commission</span>
+              <span style={{ fontSize: 11, fontWeight: 800, color: "#d97706", background: "rgba(217, 119, 6,0.1)", padding: "2px 8px", borderRadius: 6 }}>12% Commission</span>
             </div>
 
             {loading ? (
@@ -768,7 +768,7 @@ export default function Affiliate() {
                 {level1.map((m, i) => (
                   <div key={m.uid || i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 12px", borderRadius: 12, background: "var(--bg2)", border: "1px solid var(--stroke)" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#00a651", color: "#fff", fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#d97706", color: "#fff", fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>
                         {(m.displayName || m.phone || "U").charAt(0).toUpperCase()}
                       </div>
                       <div>
@@ -776,7 +776,7 @@ export default function Affiliate() {
                         <div style={{ fontSize: 11, color: "var(--muted)" }}>{m.createdAt ? new Date(m.createdAt).toLocaleDateString() : "Active Member"}</div>
                       </div>
                     </div>
-                    <span style={{ padding: "3px 8px", borderRadius: 999, background: "rgba(0,166,81,0.12)", color: "#00a651", fontSize: 10.5, fontWeight: 800 }}>
+                    <span style={{ padding: "3px 8px", borderRadius: 999, background: "rgba(217, 119, 6,0.12)", color: "#d97706", fontSize: 10.5, fontWeight: 800 }}>
                       Level 1
                     </span>
                   </div>
@@ -867,7 +867,7 @@ export default function Affiliate() {
           <div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
               <span style={{ fontSize: 11.5, fontWeight: 700, color: "var(--muted)" }}>Commission Payment History</span>
-              <span style={{ fontSize: 11, fontWeight: 800, color: "#00a651" }}>Total: ${totalEarned.toFixed(2)}</span>
+              <span style={{ fontSize: 11, fontWeight: 800, color: "#d97706" }}>Total: ${totalEarned.toFixed(2)}</span>
             </div>
 
             {loading ? (
@@ -888,8 +888,8 @@ export default function Affiliate() {
                           borderRadius: 4,
                           fontSize: 10,
                           fontWeight: 800,
-                          background: e.level === 1 ? "rgba(0,166,81,0.12)" : e.level === 2 ? "rgba(37,99,235,0.12)" : "rgba(240,185,11,0.15)",
-                          color: e.level === 1 ? "#00a651" : e.level === 2 ? "#2563eb" : "#d97706",
+                          background: e.level === 1 ? "rgba(217, 119, 6,0.12)" : e.level === 2 ? "rgba(37,99,235,0.12)" : "rgba(240,185,11,0.15)",
+                          color: e.level === 1 ? "#d97706" : e.level === 2 ? "#2563eb" : "#d97706",
                         }}>
                           Level {e.level} ({e.percentage}%)
                         </span>
@@ -899,7 +899,7 @@ export default function Affiliate() {
                         {e.createdAt ? new Date(e.createdAt).toLocaleString() : ""} • Deposit: ${e.depositAmount ? e.depositAmount.toFixed(2) : "0.00"}
                       </div>
                     </div>
-                    <div style={{ fontSize: 14, fontWeight: 900, color: "#00a651" }}>
+                    <div style={{ fontSize: 14, fontWeight: 900, color: "#d97706" }}>
                       +${e.amount.toFixed(2)}
                     </div>
                   </div>

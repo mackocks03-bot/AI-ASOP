@@ -86,15 +86,15 @@ export default function PaymentReturn() {
             <div style={{ position: "relative", width: 100, height: 100, marginBottom: 20 }}>
               <div style={{
                 position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-                border: "4px solid rgba(16, 185, 129, 0.2)",
-                borderTopColor: "#10b981",
+                border: "4px solid rgba(245, 158, 11, 0.2)",
+                borderTopColor: "#f59e0b",
                 borderRadius: "50%",
                 animation: "spin 1s linear infinite"
               }} />
               <div style={{
                 position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                color: "#10b981", fontSize: "32px"
+                color: "#f59e0b", fontSize: "32px"
               }}>
                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
@@ -144,15 +144,15 @@ export default function PaymentReturn() {
         <div className="neu-card" style={{ maxWidth: 500, margin: "0 auto" }}>
           <div className="card-body" style={{ textAlign: "center", padding: "40px 20px" }}>
             <div style={{ 
-              width: 80, height: 80, borderRadius: "50%", background: "rgba(16, 185, 129, 0.1)", 
+              width: 80, height: 80, borderRadius: "50%", background: "rgba(245, 158, 11, 0.1)", 
               display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px",
-              color: "#10b981"
+              color: "#f59e0b"
             }}>
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </div>
-            <h2 style={{ margin: "0 0 10px", fontSize: 24, color: "#10b981" }}>Payment Successful!</h2>
+            <h2 style={{ margin: "0 0 10px", fontSize: 24, color: "#f59e0b" }}>Payment Successful!</h2>
             <p className="muted">Redirecting to your active bots fleet...</p>
           </div>
         </div>
