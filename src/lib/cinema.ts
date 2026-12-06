@@ -27,7 +27,7 @@ export interface CinemaMovie {
 }
 
 export const CINEMA_PASSES: CinemaPass[] = [
-  { id: "nano",    name: "Bronze Ticket",     tier: "Starter",  category: "starter", investAmount: 5,     dailyPct: 10, maxMultiplier: 2,   moviesUnlocked: 3,  quality: "HD",      accent: "#d97706", gradient: "linear-gradient(135deg, #27272a 0%, #451a03 100%)" },
+  { id: "nano",    name: "Bronze Ticket",     tier: "Starter",  category: "starter", investAmount: 4,     dailyPct: 10, maxMultiplier: 2,   moviesUnlocked: 3,  quality: "HD",      accent: "#d97706", gradient: "linear-gradient(135deg, #27272a 0%, #451a03 100%)" },
   { id: "mini",    name: "Silver Screen",     tier: "Starter+", category: "starter", investAmount: 10,    dailyPct: 10, maxMultiplier: 2.5, moviesUnlocked: 4,  quality: "HD",      accent: "#94a3b8", gradient: "linear-gradient(135deg, #1e293b 0%, #334155 100%)" },
   { id: "micro",   name: "Action Pass",       tier: "Basic",    category: "starter", investAmount: 15,    dailyPct: 10, maxMultiplier: 3,   moviesUnlocked: 5,  quality: "Full HD", accent: "#f59e0b", gradient: "linear-gradient(135deg, #292524 0%, #78350f 100%)" },
   { id: "delta",   name: "Premiere Pass",     tier: "Bronze",   category: "starter", investAmount: 30,    dailyPct: 10, maxMultiplier: 3,   moviesUnlocked: 6,  quality: "Full HD", accent: "#fb923c", gradient: "linear-gradient(135deg, #27272a 0%, #7c2d12 100%)" },
