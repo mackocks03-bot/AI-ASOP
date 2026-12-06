@@ -658,7 +658,7 @@ export default function Admin() {
       showMsg("This deposit is already completed/approved.", "err");
       return;
     }
-    const confirmMsg = `Approve deposit of $${fmt(p.amount)} for User (${p.phone || p.uid.slice(0, 8)})?\n\nThis will credit their wallet balance and automatically distribute recurring multi-level commissions (12% L1 · 2% L2 · 1% L3) on this deposit.`;
+    const confirmMsg = `Approve deposit of $${fmt(p.amount)} for User (${p.phone || p.uid.slice(0, 8)})?\n\nThis will credit their wallet balance and automatically distribute recurring multi-level commissions (10% L1 · 2% L2 · 1% L3) on this deposit.`;
     
     setPopupDialog({
       isOpen: true,
@@ -703,9 +703,9 @@ export default function Admin() {
             }
           }
 
-          // 2. Distribute multi-tier commissions: 12% (L1), 2% (L2), 1% (L3)
+          // 2. Distribute multi-tier commissions: 10% (L1), 2% (L2), 1% (L3)
           const commissionTiers: { uid: string; level: number; pct: number }[] = [];
-          if (level1Uid && level1Uid !== p.uid) commissionTiers.push({ uid: level1Uid, level: 1, pct: 12 });
+          if (level1Uid && level1Uid !== p.uid) commissionTiers.push({ uid: level1Uid, level: 1, pct: 10 });
           if (level2Uid && level2Uid !== p.uid && level2Uid !== level1Uid) commissionTiers.push({ uid: level2Uid, level: 2, pct: 2 });
           if (level3Uid && level3Uid !== p.uid && level3Uid !== level1Uid && level3Uid !== level2Uid) commissionTiers.push({ uid: level3Uid, level: 3, pct: 1 });
 
@@ -2140,7 +2140,7 @@ export default function Admin() {
                     <div>
                       <h2 style={{ fontSize: 20, fontWeight: 900, margin: 0 }}>Deposits & Payments Management</h2>
                       <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 2 }}>
-                        Review, approve, or reject deposits with multi-tier commission distribution (12% L1 · 2% L2 · 1% L3)
+                        Review, approve, or reject deposits with multi-tier commission distribution (10% L1 · 2% L2 · 1% L3)
                       </div>
                     </div>
                     <input
@@ -2204,7 +2204,7 @@ export default function Admin() {
                       <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
                         <span style={{ fontSize: 18 }}>⚠️</span>
                         <span>
-                          <strong>{pendingPayments.length} pending deposit(s)</strong> awaiting review. Approving will automatically distribute 12% to direct referrer, 2% to Level 2, and 1% to Level 3.
+                          <strong>{pendingPayments.length} pending deposit(s)</strong> awaiting review. Approving will automatically distribute 10% to direct referrer, 2% to Level 2, and 1% to Level 3.
                         </span>
                       </div>
                       <button
@@ -3052,15 +3052,15 @@ export default function Admin() {
             >
               <div style={{ fontWeight: 800, color: "var(--accent)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
                 <span>💰</span>
-                <span>Referral Commissions Schedule (15% Total)</span>
+                <span>Referral Commissions Schedule (13% Total)</span>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 6, marginTop: 8, textAlign: "center" }}>
                 <div style={{ background: "var(--bg1)", padding: "8px 4px", borderRadius: 8 }}>
                   <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700 }}>Level 1 (Direct)</div>
                   <div style={{ fontSize: 14, fontWeight: 900, color: "#00a651", marginTop: 2 }}>
-                    ${fmt((selectedPayment.amount * 12) / 100)}
+                    ${fmt((selectedPayment.amount * 10) / 100)}
                   </div>
-                  <div style={{ fontSize: 9.5, color: "var(--muted)" }}>12%</div>
+                  <div style={{ fontSize: 9.5, color: "var(--muted)" }}>10%</div>
                 </div>
                 <div style={{ background: "var(--bg1)", padding: "8px 4px", borderRadius: 8 }}>
                   <div style={{ fontSize: 10, color: "var(--muted)", fontWeight: 700 }}>Level 2</div>
