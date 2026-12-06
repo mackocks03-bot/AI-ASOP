@@ -136,26 +136,28 @@ textarea {
 /* Bottom Nav Dock */
 .bottom-dock-container {
   position: fixed;
-  bottom: 24px;
+  bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   z-index: 100;
-  width: calc(100% - 32px);
-  max-width: 500px;
+  width: 100%;
+  max-width: 540px;
 }
 
 .bottom-dock {
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 8px 16px;
-  background: linear-gradient(135deg, #18181b 0%, #27272a 55%, #451a03 100%);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(135deg, rgba(17, 17, 22, 0.96) 0%, rgba(28, 28, 34, 0.96) 55%, rgba(56, 22, 4, 0.96) 100%);
   border: 1px solid rgba(251, 191, 36, 0.32);
-  border-radius: 999px;
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
   box-shadow: 
-    0 12px 30px rgba(9, 9, 11, 0.28),
-    0 4px 16px rgba(217, 119, 6, 0.16);
-  backdrop-filter: none;
+    0 -8px 30px rgba(9, 9, 11, 0.45),
+    0 -2px 16px rgba(217, 119, 6, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .dock-item {

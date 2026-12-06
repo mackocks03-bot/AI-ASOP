@@ -363,8 +363,8 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
 
       {children}
-      <BottomNav />
       </div>
+      <BottomNav />
     </>
   );
 }
