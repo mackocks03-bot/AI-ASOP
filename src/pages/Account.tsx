@@ -339,6 +339,7 @@ export default function Account() {
         {[
           { to: "/wealth", title: "Wealth", sub: "Levels & returns", color: "#fbbf24" },
           { to: "/tasks", title: "Video Tasks", sub: "Watch & auto-earn", color: "#34d399" },
+          { to: "/earnings", title: "Today's Earnings", sub: "Tasks & commissions", color: "#38bdf8" },
           { to: "/upgrade", title: "Upgrade", sub: "Unlock higher tier", color: "#fde68a" },
           { to: "/affiliate", title: "Affiliate", sub: "Invite & earn 10%", color: "#f59e0b" },
         ].map((item) => (

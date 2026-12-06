@@ -334,7 +334,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <SlidingMovieBackdrop variant="dark" />
-      <div className="shell" style={{ position: "relative", zIndex: 1 }}>
+      <div className="shell" style={{ position: "relative" }}>
         <NetworkDetector />
       {/* Full-screen maintenance block for non-admin users */}
       {isBlocked && <MaintenanceScreen message={maintenance.maintenanceMessage} />}

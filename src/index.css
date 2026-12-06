@@ -97,7 +97,7 @@ textarea {
 .shell {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 20px 100px;
+  padding: 24px 20px 120px;
 }
 
 /* Search Bar */
@@ -550,7 +550,7 @@ textarea {
     gap: 4px;
   }
   .shell {
-    padding: 16px 12px 80px;
+    padding: 16px 12px 115px;
   }
 }
 

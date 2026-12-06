@@ -19,6 +19,7 @@ import Upgrade from "@/pages/Upgrade";
 import Tasks from "@/pages/Tasks";
 import Notifications from "@/pages/Notifications";
 import Affiliate from "@/pages/Affiliate";
+import Earnings from "@/pages/Earnings";
 
 /** Spinner shown while Firebase Auth determines the current session */
 function AuthLoadingScreen() {
@@ -113,6 +114,7 @@ export default function App() {
         <Route path="/upgrade" element={<Upgrade />} />
         <Route path="/bots" element={<Navigate to="/wealth" replace />} />
         <Route path="/my-bots" element={<Wealth />} />
+        <Route path="/earnings" element={<Earnings />} />
         <Route path="/payment/return" element={<PaymentReturn />} />
         <Route path="/payment/cancel" element={<PaymentCancel />} />
         <Route

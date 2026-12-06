@@ -255,8 +255,9 @@ export default function Tasks() {
       // 4. Update user's balance
       const uRef = ref(db, `users/${user.uid}`);
       const uSnap = await get(uRef);
-      if (uSnap.exists()) {
-        const curBal = Number(uSnap.val().balance) || 0;
+      const uData = uSnap.exists() ? uSnap.val() : null;
+      if (uData) {
+        const curBal = Number(uData.balance) || 0;
         await update(uRef, {
           balance: parseFloat((curBal + perVideoReward).toFixed(2)),
           updatedAt: Date.now(),
@@ -278,6 +279,79 @@ export default function Tasks() {
           reference: payRef.key,
         },
       });
+
+      // 6. If user is invested (not intern) and just completed ALL tasks for today,
+      //    pay their direct upliner 5% of the user's daily return amount.
+      if (currentRecord && currentPass && totalVideos > 0) {
+        const allDoneNow = tasksList.every(
+          (m) => m.id === activeMovie.id || Boolean(completedIds[m.id])
+        );
+        const uplineUid = uData?.referredBy ? String(uData.referredBy) : "";
+        if (allDoneNow && uplineUid && uplineUid !== user.uid) {
+          const paidFlagRef = ref(
+            db,
+            `userVideoTasks/${user.uid}/${todayKey}/_uplineCommissionPaid`
+          );
+          const paidFlagSnap = await get(paidFlagRef);
+          if (!paidFlagSnap.exists()) {
+            const uplineCommission = parseFloat((currentRecord.dailyReturn * 0.05).toFixed(2));
+            if (uplineCommission > 0) {
+              await set(paidFlagRef, true);
+              const memberLabel =
+                uData?.phone ||
+                (user.email ? user.email.replace(/@.*$/, "") : "Partner");
+
+              await push(ref(db, `userPayments/${uplineUid}`), {
+                amount: uplineCommission,
+                currency: "USD",
+                type: "referral_commission",
+                level: 1,
+                percentage: 5,
+                fromUid: user.uid,
+                fromPhone: memberLabel,
+                status: "completed",
+                description: `5% Daily Task Commission from ${memberLabel}`,
+                createdAt: Date.now(),
+              });
+
+              await push(ref(db, `referralEarnings/${uplineUid}`), {
+                amount: uplineCommission,
+                currency: "USD",
+                level: 1,
+                percentage: 5,
+                fromUid: user.uid,
+                fromPhone: memberLabel,
+                depositAmount: 0,
+                source: "daily_tasks",
+                createdAt: Date.now(),
+              });
+
+              const upSnap = await get(ref(db, `users/${uplineUid}`));
+              if (upSnap.exists()) {
+                const upBal = Number(upSnap.val().balance) || 0;
+                await update(ref(db, `users/${uplineUid}`), {
+                  balance: parseFloat((upBal + uplineCommission).toFixed(2)),
+                  updatedAt: Date.now(),
+                });
+              }
+
+              await push(ref(db, `userNotifications/${uplineUid}`), {
+                type: "commission",
+                title: "🎬 Task Bonus Commission!",
+                message: `You earned $${uplineCommission.toFixed(2)} USD (5% of daily return) after ${memberLabel} completed all daily video tasks.`,
+                createdAt: Date.now(),
+                read: false,
+                meta: {
+                  commissionAmount: uplineCommission,
+                  fromUid: user.uid,
+                  level: 1,
+                  percentage: 5,
+                },
+              });
+            }
+          }
+        }
+      }
 
       setEarnedNotice(true);
       setTimeout(() => {
