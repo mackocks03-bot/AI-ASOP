@@ -8,13 +8,12 @@ interface PremiumSpinnerProps {
 }
 
 export function PremiumSpinner({
-  label = "Loading",
-  sublabel,
   fullScreen = false,
   size = "lg",
 }: PremiumSpinnerProps) {
   const ringPx = size === "sm" ? 44 : size === "md" ? 64 : 84;
   const logoPx = size === "sm" ? 22 : size === "md" ? 32 : 42;
+  const brandLetters = ["A", "I", "-", "A", "S", "O", "P"];
 
   const content = (
     <div
@@ -47,10 +46,22 @@ export function PremiumSpinner({
             box-shadow: 0 0 28px rgba(251, 191, 36, 0.48), 0 0 56px rgba(16, 185, 129, 0.24);
           }
         }
-        @keyframes psDots {
-          0%, 20% { opacity: 0.25; }
-          50% { opacity: 1; }
-          100% { opacity: 0.25; }
+        @keyframes psLetterReveal {
+          0%, 8% {
+            opacity: 0;
+            transform: translateY(7px) scale(0.86);
+            filter: blur(2px);
+          }
+          22%, 74% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+          }
+          90%, 100% {
+            opacity: 0;
+            transform: translateY(-4px) scale(0.94);
+            filter: blur(1px);
+          }
         }
       `}</style>
 
@@ -124,44 +135,38 @@ export function PremiumSpinner({
         </div>
       </div>
 
-      {(label || sublabel) && (
-        <div>
-          {label && (
-            <div
-              style={{
-                fontSize: size === "sm" ? 12 : 13.5,
-                fontWeight: 800,
-                letterSpacing: "0.04em",
-                background: "linear-gradient(90deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 3,
-              }}
-            >
-              <span>{label}</span>
-              <span style={{ display: "inline-flex", gap: 2, marginLeft: 2 }}>
-                <span style={{ animation: "psDots 1.2s infinite 0s", color: "#fbbf24", WebkitTextFillColor: "#fbbf24" }}>.</span>
-                <span style={{ animation: "psDots 1.2s infinite 0.25s", color: "#fbbf24", WebkitTextFillColor: "#fbbf24" }}>.</span>
-                <span style={{ animation: "psDots 1.2s infinite 0.5s", color: "#fbbf24", WebkitTextFillColor: "#fbbf24" }}>.</span>
-              </span>
-            </div>
-          )}
-          {sublabel && (
-            <div
-              style={{
-                marginTop: 4,
-                fontSize: 11,
-                fontWeight: 600,
-                color: "rgba(148, 163, 184, 0.85)",
-              }}
-            >
-              {sublabel}
-            </div>
-          )}
-        </div>
-      )}
+      <div
+        aria-label="AI-ASOP"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: size === "sm" ? 2 : 3.5,
+          fontSize: size === "sm" ? 13 : size === "md" ? 16 : 19,
+          fontWeight: 900,
+          letterSpacing: "0.14em",
+        }}
+      >
+        {brandLetters.map((char, idx) => (
+          <span
+            key={`${char}-${idx}`}
+            style={{
+              display: "inline-block",
+              background:
+                char === "-"
+                  ? "linear-gradient(180deg, #34d399 0%, #10b981 100%)"
+                  : "linear-gradient(180deg, #fef3c7 0%, #fbbf24 55%, #d97706 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              textShadow: "0 0 14px rgba(251, 191, 36, 0.28)",
+              animation: "psLetterReveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite both",
+              animationDelay: `${idx * 0.11}s`,
+            }}
+          >
+            {char}
+          </span>
+        ))}
+      </div>
     </div>
   );
 
