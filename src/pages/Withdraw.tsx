@@ -37,10 +37,10 @@ interface Network {
 }
 
 const ZW_NETWORKS: Network[] = [
-  { id: "ecocash",  name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 2,  maxAmount: 5000, fee: "10%", hint: "07X XXX XXXX", processingTime: "5–15 min" },
-  { id: "onemoney", name: "OneMoney", logo: onemoneyLogo,                                                                                                      color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 2,  maxAmount: 3000, fee: "10%", hint: "071 XXX XXXX", processingTime: "5–15 min" },
-  { id: "innbucks", name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 2,  maxAmount: 2000, fee: "10%", hint: "077 XXX XXXX", processingTime: "5–30 min" },
-  { id: "telecash", name: "TeleCash", logo: telecashLogo,                                                                                                      color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 2,  maxAmount: 2000, fee: "10%", hint: "073 XXX XXXX", processingTime: "5–30 min" },
+  { id: "ecocash",  name: "EcoCash",  logo: ecocashLogo,                                                                                                      color: "#e31e24", bg: "rgba(227,30,36,0.10)",   currency: "USD", minAmount: 1,  maxAmount: 5000, fee: "10%", hint: "07X XXX XXXX", processingTime: "5–15 min" },
+  { id: "onemoney", name: "OneMoney", logo: onemoneyLogo,                                                                                                      color: "#f7a800", bg: "rgba(247,168,0,0.10)",   currency: "USD", minAmount: 1,  maxAmount: 3000, fee: "10%", hint: "071 XXX XXXX", processingTime: "5–15 min" },
+  { id: "innbucks", name: "InnBucks", logo: "https://innbucks.co.zw/wp-content/uploads/2022/03/Innbucks-logo.png",                                            color: "#1565c0", bg: "rgba(21,101,192,0.10)",  currency: "USD", minAmount: 1,  maxAmount: 2000, fee: "10%", hint: "077 XXX XXXX", processingTime: "5–30 min" },
+  { id: "telecash", name: "TeleCash", logo: telecashLogo,                                                                                                      color: "#0057a8", bg: "rgba(0,87,168,0.10)",    currency: "USD", minAmount: 1,  maxAmount: 2000, fee: "10%", hint: "073 XXX XXXX", processingTime: "5–30 min" },
 ];
 
 const CRYPTO_NETWORKS: Network[] = [
@@ -1226,7 +1226,7 @@ export default function Withdraw() {
 
   const quickAmounts =
     tab === "mobile"
-      ? [2, 5, 10, 20, 50]
+      ? [1, 5, 10, 20, 50]
       : selectedNet?.id === "btc"
       ? [0.0001, 0.0005, 0.001, 0.005]
       : selectedNet?.id === "bnb-bsc"
@@ -1749,7 +1749,7 @@ export default function Withdraw() {
             {
               key: "mobile" as TabKey,
               label: "Mobile Money",
-              sub: "Zimbabwe · Min $2",
+              sub: "Zimbabwe · Min $1",
               icon: (
                 <svg
                   width="18"
