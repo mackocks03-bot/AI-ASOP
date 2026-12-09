@@ -108,11 +108,11 @@ export default function Earnings() {
                 createdAt,
                 isTaskCommission: isTaskComm,
               });
-            } else if (type === "admin_adjustment") {
+            } else if (type === "admin_adjustment" || type === "spin_reward") {
               list.push({
                 key: child.key || String(createdAt),
                 category: "bonus",
-                title: "Account Bonus",
+                title: type === "spin_reward" ? "Lucky Wheel Win" : "Account Bonus",
                 subtitle: desc || "Platform reward credit",
                 amount: amt,
                 currency: String(v.currency || "USD"),

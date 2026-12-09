@@ -159,7 +159,11 @@ export function PremiumSpinner({
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               textShadow: "0 0 14px rgba(251, 191, 36, 0.28)",
-              animation: "psLetterReveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite both",
+              animationName: "psLetterReveal",
+              animationDuration: "2.2s",
+              animationTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+              animationIterationCount: "infinite",
+              animationFillMode: "both",
               animationDelay: `${idx * 0.11}s`,
             }}
           >

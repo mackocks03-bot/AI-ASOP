@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ref, onValue, update } from "firebase/database";
 import { db } from "@/firebase";
 import { CINEMA_MOVIES } from "@/lib/cinema";
+import luckySpin3d from "@/assets/lucky-spin-3d.jpg";
 
 // ─── Glass Card Token ─────────────────────────────────────────────────────────
 const glassCard: React.CSSProperties = {
@@ -514,6 +515,17 @@ export default function Home() {
 
   return (
     <Shell>
+      <style>{`
+        @keyframes homeWheelSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes homeSpinGlow {
+          0%, 100% { box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), 0 0 18px rgba(251, 191, 36, 0.20); }
+          50% { box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(251, 191, 36, 0.42); }
+        }
+      `}</style>
+
       {/* ── Gold Vault Card ── */}
       {user && (
         <GoldVaultCard
@@ -522,6 +534,106 @@ export default function Home() {
           toggleHide={toggleHideBalance}
         />
       )}
+
+      {/* ── Prominent Animated Lucky Wheel Spin Section ── */}
+      <Link
+        to="/spin"
+        style={{
+          borderRadius: 20,
+          background: "linear-gradient(155deg, rgba(24, 24, 32, 0.96) 0%, rgba(56, 26, 4, 0.94) 100%)",
+          border: "1.5px solid rgba(251, 191, 36, 0.45)",
+          padding: "14px 16px",
+          marginBottom: 18,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          textDecoration: "none",
+          color: "#fff",
+          animation: "homeSpinGlow 3s ease-in-out infinite",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+          <div
+            style={{
+              width: 54,
+              height: 54,
+              borderRadius: "50%",
+              padding: 2.5,
+              background: "linear-gradient(135deg, #fef3c7 0%, #fbbf24 55%, #b45309 100%)",
+              boxShadow: "0 0 18px rgba(251, 191, 36, 0.45)",
+              flexShrink: 0,
+            }}
+          >
+            <img
+              src={luckySpin3d}
+              alt="Lucky Wheel"
+              style={{
+                width: "100%",
+                height: "100%",
+                borderRadius: "50%",
+                objectFit: "cover",
+                animation: "homeWheelSpin 7s linear infinite",
+                display: "block",
+              }}
+            />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span style={{ fontWeight: 900, fontSize: 15, color: "#fbbf24" }}>
+                Lucky Wheel Spin
+              </span>
+              <span
+                style={{
+                  fontSize: 9.5,
+                  fontWeight: 900,
+                  padding: "2px 7px",
+                  borderRadius: 999,
+                  background: "rgba(16, 185, 129, 0.18)",
+                  border: "1px solid rgba(52, 211, 153, 0.4)",
+                  color: "#34d399",
+                  textTransform: "uppercase",
+                }}
+              >
+                Hot
+              </span>
+            </div>
+            <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.75)", marginTop: 2 }}>
+              1 free spin per deposit · Win up to $500
+            </div>
+          </div>
+        </div>
+        <span
+          style={{
+            padding: "8px 13px 8px 9px",
+            borderRadius: 999,
+            background: "linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fde68a 100%)",
+            color: "#090b10",
+            fontWeight: 900,
+            fontSize: 12,
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            boxShadow: "0 6px 16px rgba(245, 158, 11, 0.38)",
+          }}
+        >
+          <img
+            src={luckySpin3d}
+            alt=""
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: "50%",
+              objectFit: "cover",
+              border: "1.5px solid #090b10",
+              animation: "homeWheelSpin 2.5s linear infinite",
+            }}
+          />
+          <span>Spin &amp; Win</span>
+        </span>
+      </Link>
 
       {/* ── Live User Activity Ticker ── */}
       <LiveActivityTicker userId={user?.uid} userPhone={user?.displayName || user?.email} />
